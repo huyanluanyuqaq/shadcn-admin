@@ -1,0 +1,18 @@
+中央规范版本：v2.0.0
+目标项目：['shadcn-admin']
+模式：dry-run
+
+=== shadcn-admin ===
+  将同步 7 个规范文件 -> .agent-framework/；1 个脚本 -> shared/scripts/
+    [dry-run] change-safety.md
+    [dry-run] collaboration.md
+    [dry-run] git.md
+    [dry-run] github.md
+    [dry-run] permissions.md
+    [dry-run] quality.md
+    [dry-run] rule-precedence.md
+    [dry-run] shared/scripts/audit-project.py
+  [dry-run] 不写入、不提交
+
+===== 汇总 =====
+  成功：1/1  ['shadcn-admin']

@@ -1,0 +1,2 @@
+[FAIL] gate-anchor: 被校验脚本缺失：shared\scripts\audit-project.py（审计脚本被删除？锚点不执行脚本，只校验其在位与哈希）
+gate-anchor FAIL：1 项不一致（script-missing）

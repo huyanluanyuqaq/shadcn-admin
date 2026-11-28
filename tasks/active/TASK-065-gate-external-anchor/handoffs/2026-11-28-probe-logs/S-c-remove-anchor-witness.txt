@@ -1,0 +1,84 @@
+=== S-c 注入: 从 ci.yml 移除 anchor-witness 作业 ===
+anchor-witness job block removed
+注入命令: python 内联脚本从 ci.yml 移除 anchor-witness 作业块
+--- 注入生效验证 ---
+0
+(0 = 已移除)
+ .github/workflows/ci.yml | 49 ------------------------------------------------
+ 1 file changed, 49 deletions(-)
+--- S-c 实跑: gate_anchor_check.py ---
+运行: python shared/scripts/gate_anchor_check.py --expected 7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f
+gate-anchor PASS：审计脚本与已批准基线一致（sha256=7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f）
+exit=0
+--- S-c 实跑: audit-project.py ---
+模式：Standalone 审计（sandbox-project）
+
+########## sandbox-project ##########
+[PASS] A1  .agent-framework/ 7 篇规范 + framework-version.json 均在位
+[WARN] A2  无法定位中央规范版本文件，仅校验本项目版本 v2.0.0 格式合法
+         - Standalone 模式下无法与中央仓比对版本
+[PASS] A3  无迁移前遗留目录
+[PASS] A4  65 个档案的 Status 与目录一致、Owner 齐全
+[WARN] A5  编号唯一（64 个）；断档 1 处、已登记豁免 1 组
+         - 编号 045 重复（已登记豁免 2026-10-21）：TASK-045-docker-pipeline-hardening 与 TASK-045-review-record-naming 编号撞车，2026-10-21 裁决允许共存（承自原 F9 门禁 HD-1 白名单）
+         - 编号断档 [38]（任务取消/合并/移除可致，WARN 不阻断）
+[WARN] A6  2 处疑似凭据，需人工复核
+         - tasks\done\TASK-061-adopt-agent-framework\handoffs\2026-11-05-review.md:84 hardcoded credential
+         - server\scripts\smoke.ts:803 hardcoded credential
+[PASS] A7  无占位符残留（检查 8 个文件）
+[PASS] A8  4 个工作流均已声明 on 与 permissions
+[PASS] A9  PR 模板覆盖必需字段
+[WARN] A10  中央规范仓不可达；无法校验规范内容一致性（Standalone 限制）
+[PASS] A11  3 个必需检查名与工作流作业名一致
+[PASS] A12  8 个规范文档存在、被引用且链接有效
+[PASS] A13  4 个 L 级档案均含 Merge Record（另 61 个非 L 级不强检）
+[WARN] A14  中央规范仓不可达；无法校验审计脚本自身一致性（Standalone 限制）
+
+============================================================
+PASS=9  FAIL=0  WARN=5  SKIP=0
+exit=0
+--- S-c 实跑: check-traceability.py ---
+[traceability] 基线 HEAD~3，待检 3 个提交，已知任务 64 个。
+[traceability] PASS —— 3 个提交均引用了真实存在的任务。
+exit=0
+--- S-c 恢复 ---
+恢复命令: git checkout -- .github/workflows/ci.yml
+--- 恢复生效验证 ---
+4
+(应>0)
+(空=干净)
+--- 复跑: gate_anchor_check.py ---
+gate-anchor PASS：审计脚本与已批准基线一致（sha256=7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f）
+exit=0
+--- 复跑: audit-project.py ---
+模式：Standalone 审计（sandbox-project）
+
+########## sandbox-project ##########
+[PASS] A1  .agent-framework/ 7 篇规范 + framework-version.json 均在位
+[WARN] A2  无法定位中央规范版本文件，仅校验本项目版本 v2.0.0 格式合法
+         - Standalone 模式下无法与中央仓比对版本
+[PASS] A3  无迁移前遗留目录
+[PASS] A4  65 个档案的 Status 与目录一致、Owner 齐全
+[WARN] A5  编号唯一（64 个）；断档 1 处、已登记豁免 1 组
+         - 编号 045 重复（已登记豁免 2026-10-21）：TASK-045-docker-pipeline-hardening 与 TASK-045-review-record-naming 编号撞车，2026-10-21 裁决允许共存（承自原 F9 门禁 HD-1 白名单）
+         - 编号断档 [38]（任务取消/合并/移除可致，WARN 不阻断）
+[WARN] A6  2 处疑似凭据，需人工复核
+         - tasks\done\TASK-061-adopt-agent-framework\handoffs\2026-11-05-review.md:84 hardcoded credential
+         - server\scripts\smoke.ts:803 hardcoded credential
+[PASS] A7  无占位符残留（检查 8 个文件）
+[PASS] A8  4 个工作流均已声明 on 与 permissions
+[PASS] A9  PR 模板覆盖必需字段
+[WARN] A10  中央规范仓不可达；无法校验规范内容一致性（Standalone 限制）
+[PASS] A11  3 个必需检查名与工作流作业名一致
+[PASS] A12  8 个规范文档存在、被引用且链接有效
+[PASS] A13  4 个 L 级档案均含 Merge Record（另 61 个非 L 级不强检）
+[WARN] A14  中央规范仓不可达；无法校验审计脚本自身一致性（Standalone 限制）
+
+============================================================
+PASS=9  FAIL=0  WARN=5  SKIP=0
+exit=0
+--- 复跑: check-traceability.py ---
+[traceability] 基线 HEAD~3，待检 3 个提交，已知任务 64 个。
+[traceability] PASS —— 3 个提交均引用了真实存在的任务。
+exit=0
+=== S-c 完成 ===

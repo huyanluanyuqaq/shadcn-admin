@@ -1,0 +1,1 @@
+anchor-witness OK：gate-anchor 在位，配置与逻辑均完好

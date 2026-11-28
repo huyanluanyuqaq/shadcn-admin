@@ -1,0 +1,56 @@
+=== R-1a 静态追踪：SYNC_SCRIPTS 定义与全部使用点（中央仓 sync-framework.py） ===
+
+--- 1) SYNC_SCRIPTS 在中央仓全仓出现点 (rg -n) ---
+E:/NDLDSN-WORKSPACE/agent-framework\shared\scripts\sync-framework.py:45:SYNC_SCRIPTS = ["audit-project.py"]
+E:/NDLDSN-WORKSPACE/agent-framework\shared\scripts\sync-framework.py:114:    scripts = [script_src / s for s in SYNC_SCRIPTS if (script_src / s).is_file()]
+E:/NDLDSN-WORKSPACE/agent-framework\shared\scripts\sync-framework.py:116:        print(f"  [FAIL] 审计脚本缺失：{script_src}/{SYNC_SCRIPTS}")
+E:/NDLDSN-WORKSPACE/agent-framework\shared\scripts\audit-project.py:460:    `sync-framework.py` 的 `SYNC_SCRIPTS` 会把中央仓的 `audit-project.py` 复制到项目侧
+
+--- 2) sync-framework.py 中 SYNC_SCRIPTS 定义与使用点逐行摘录 ---
+# 同步范围（任务书 6.2）。审计脚本必须同步 —— 门禁若各项目持一份副本就会漂移，
+# 而漂移的门禁等于没有门禁（PR #43 的教训：F10 丢失正源于此）。
+SYNC_SCRIPTS = ["audit-project.py"]
+
+...
+    script_src = FRAMEWORK_ROOT / "shared" / "scripts"
+    scripts = [script_src / s for s in SYNC_SCRIPTS if (script_src / s).is_file()]
+    if not scripts:
+        print(f"  [FAIL] 审计脚本缺失：{script_src}/{SYNC_SCRIPTS}")
+        return False
+
+--- 3) 同步写入点（shutil.copy2 / write_text / git add） ---
+131:        shutil.copy2(f, dst_dir / f.name)
+136:        shutil.copy2(s, dst_scripts / s.name)
+145:    vf.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+154:    git(project, "add", ".agent-framework", "framework-version.json", "shared/scripts")
+
+--- 4) 写入目标变量定义 ---
+    src_dir = FRAMEWORK_ROOT / ".agents"
+    dst_dir = project / ".agent-framework"
+    files = sorted(p for p in src_dir.iterdir() if p.is_file() and p.suffix == ".md")
+    dst_scripts = project / "shared" / "scripts"
+    dst_scripts.mkdir(parents=True, exist_ok=True)
+    for s in scripts:
+        shutil.copy2(s, dst_scripts / s.name)
+
+    vf = project / "framework-version.json"
+    payload = {
+        "framework": "agent-framework",
+        "version": version,
+        "source": "huyanluanyuqaq/agent-framework",
+        "lastSyncedAt": date.today().isoformat(),
+    }
+    vf.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+--- 5) 中央仓是否存在锚点相关文件（gate_anchor / gate-anchor / gate-anchor-baseline 全仓搜索） ---
+<无任何匹配：中央仓不存在锚点校验逻辑与锚点配置>
+
+--- 6) 中央仓 shared/scripts/ 清单 ---
+README.md
+audit-project.py
+audit_framework.py
+create_from_template.py
+create_project.py
+git-ref-repair.sh
+github_setup_checklist.md
+sync-framework.py

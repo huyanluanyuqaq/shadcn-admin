@@ -1,0 +1,70 @@
+=== R-2b 实跑：真实同步回退 -> gate-anchor 预期 FAIL ===
+目的：以注入态中央沙箱为源真实运行 sync-framework.py，回退随同步落入项目沙箱；
+      本地等价复现 gate-anchor.yml 调用，验证回退被拦截
+预期：gate-anchor 退出码非 0（FAIL）
+
+--- 真实同步命令：python E:/AiData/tmp/TASK-065/dual-review/reviewer/sandbox-central/agent-framework/shared/scripts/sync-framework.py --project shadcn-admin ---
+exit=0
+中央规范版本：v2.0.0
+目标项目：['shadcn-admin']
+模式：apply
+
+=== shadcn-admin ===
+  将同步 7 个规范文件 -> .agent-framework/；1 个脚本 -> shared/scripts/
+  [OK] 已提交到分支 chore/framework-sync-2.0.0
+  [INFO] 未推送。手动执行：
+         cd E:\AiData\tmp\TASK-065\dual-review\reviewer\sandbox-central\projects\shadcn-admin
+         git push -u origin chore/framework-sync-2.0.0
+
+===== 汇总 =====
+  成功：1/1  ['shadcn-admin']
+
+--- 同步后哈希（同步工具末尾切回 main；main 工作树应回到批准版） ---
+7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f *shared/scripts/audit-project.py
+
+--- 回退落地态 A：检出同步分支 chore/framework-sync-2.0.0（等价于 CI 对同步 PR 的检出） ---
+Switched to branch 'chore/framework-sync-2.0.0'
+branch=chore/framework-sync-2.0.0
+14f8a6a06653832610ca23ab4bc0a738569eb737cfab3554d962aefa647bea3b *shared/scripts/audit-project.py
+git diff main --stat：
+ framework-version.json          |  2 +-
+ shared/scripts/audit-project.py | 81 ++++-------------------------------------
+ 2 files changed, 9 insertions(+), 74 deletions(-)
+
+--- gate-anchor 调用（本地等价复现 .github/workflows/gate-anchor.yml 的实际调用） ---
+EXPECTED(from workflow)=7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f
+exit=1
+[FAIL] gate-anchor: 审计脚本与已批准基线不一致（疑似被同步回退或直接替换）：actual=14f8a6a06653832610ca23ab4bc0a738569eb737cfab3554d962aefa647bea3b expected=7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f
+[FAIL] gate-anchor: 基线文件与脚本不一致（baseline=7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f actual=14f8a6a06653832610ca23ab4bc0a738569eb737cfab3554d962aefa647bea3b）
+gate-anchor FAIL：2 项不一致（script-hash-mismatch; baseline-script-mismatch）
+
+--- 回退落地态 B：合并同步分支到 main（ff-only，模拟人类审查后合并同步 PR） ---
+Switched to branch 'main'
+Updating 0ca32e6..86863e6
+Fast-forward
+ framework-version.json          |  2 +-
+ shared/scripts/audit-project.py | 81 ++++-------------------------------------
+ 2 files changed, 9 insertions(+), 74 deletions(-)
+merge_exit=0
+branch=main HEAD=86863e6f6c6c3d85dff02ae5798887cc220b7003
+14f8a6a06653832610ca23ab4bc0a738569eb737cfab3554d962aefa647bea3b *shared/scripts/audit-project.py
+
+--- gate-anchor 调用（合并后 main，预期 FAIL） ---
+exit=1
+[FAIL] gate-anchor: 审计脚本与已批准基线不一致（疑似被同步回退或直接替换）：actual=14f8a6a06653832610ca23ab4bc0a738569eb737cfab3554d962aefa647bea3b expected=7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f
+[FAIL] gate-anchor: 基线文件与脚本不一致（baseline=7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f actual=14f8a6a06653832610ca23ab4bc0a738569eb737cfab3554d962aefa647bea3b）
+gate-anchor FAIL：2 项不一致（script-hash-mismatch; baseline-script-mismatch）
+
+--- 附带对照：回退态旧脚本自跑（锚点红灯时旧脚本自身是否报警） ---
+exit=0
+[PASS] A9  PR 模板覆盖必需字段
+[WARN] A10  中央规范仓不可达；无法校验规范内容一致性（Standalone 限制）
+[PASS] A11  3 个必需检查名与工作流作业名一致
+[PASS] A12  8 个规范文档存在、被引用且链接有效
+[PASS] A13  4 个 L 级档案均含 Merge Record（另 61 个非 L 级不强检）
+
+============================================================
+PASS=9  FAIL=0  WARN=4  SKIP=0
+
+--- 附带对照：回退态下 A14 行是否存在 ---
+<无 A14：判据随旧脚本一并消失>

@@ -1,0 +1,43 @@
+=== R-1b dry-run 探针（AC-4 前半）：dry-run 不改写锚点文件 ===
+--- 环境 ---
+central sandbox HEAD: 33ed63602a38bf23115d902ff407e658109eb74f
+project sandbox HEAD: 0ca32e62baa11539b3803ed8883595c66c380125 (branch: main)
+python: Python 3.13.14
+
+--- 同步前哈希（项目沙箱工作树） ---
+43b453af313342623e7174a5e633370c4ef2ac12ed2b74c59ee31398c7cfc2f4 *shared/scripts/gate_anchor_check.py
+63cf19e8b6d89f20c1c94d294a0072f7a37708b1ef57811b3d365ddda17b05fb *.github/gate-anchor-baseline.txt
+9f651850bdea7b80d66f54a90bc5c48450eb065a0adb21699e42887dd7a3a1f9 *.github/workflows/gate-anchor.yml
+60d4c7c9fc08840d9b03c8d5ccd85f52cd4cca47ce19c366099d4e1d8123b24c *.github/workflows/ci.yml
+7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f *shared/scripts/audit-project.py
+--- 中央沙箱源脚本哈希 ---
+5e0677d14a067e3d820f69937cc50fc1b4024e3002cb58bb026b76da8c507c9b *E:/AiData/tmp/TASK-065/dual-review/reviewer/sandbox-central/agent-framework/shared/scripts/audit-project.py
+
+--- dry-run 命令：python E:/AiData/tmp/TASK-065/dual-review/reviewer/sandbox-central/agent-framework/shared/scripts/sync-framework.py --project shadcn-admin --dry-run ---
+exit=0
+中央规范版本：v2.0.0
+目标项目：['shadcn-admin']
+模式：dry-run
+
+=== shadcn-admin ===
+  将同步 7 个规范文件 -> .agent-framework/；1 个脚本 -> shared/scripts/
+    [dry-run] change-safety.md
+    [dry-run] collaboration.md
+    [dry-run] git.md
+    [dry-run] github.md
+    [dry-run] permissions.md
+    [dry-run] quality.md
+    [dry-run] rule-precedence.md
+    [dry-run] shared/scripts/audit-project.py
+  [dry-run] 不写入、不提交
+
+===== 汇总 =====
+  成功：1/1  ['shadcn-admin']
+
+--- dry-run 后哈希（项目沙箱工作树） ---
+43b453af313342623e7174a5e633370c4ef2ac12ed2b74c59ee31398c7cfc2f4 *shared/scripts/gate_anchor_check.py
+63cf19e8b6d89f20c1c94d294a0072f7a37708b1ef57811b3d365ddda17b05fb *.github/gate-anchor-baseline.txt
+9f651850bdea7b80d66f54a90bc5c48450eb065a0adb21699e42887dd7a3a1f9 *.github/workflows/gate-anchor.yml
+60d4c7c9fc08840d9b03c8d5ccd85f52cd4cca47ce19c366099d4e1d8123b24c *.github/workflows/ci.yml
+7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f *shared/scripts/audit-project.py
+--- dry-run 前后锚点四文件+审计脚本逐字节比对 ---

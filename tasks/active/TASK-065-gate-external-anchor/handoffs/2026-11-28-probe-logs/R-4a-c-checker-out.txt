@@ -1,0 +1,3 @@
+[FAIL] gate-anchor: 审计脚本与已批准基线不一致（疑似被同步回退或直接替换）：actual=7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f expected=0000000000000000000000000000000000000000000000000000000000000000
+[FAIL] gate-anchor: 锚点配置漂移：基线文件与工作流期望哈希不一致（baseline=7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f expected=0000000000000000000000000000000000000000000000000000000000000000）
+gate-anchor FAIL：2 项不一致（script-hash-mismatch; baseline-config-drift）

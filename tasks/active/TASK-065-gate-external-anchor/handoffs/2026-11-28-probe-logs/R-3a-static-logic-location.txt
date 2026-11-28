@@ -1,0 +1,9 @@
+=== R-3a 静态：锚点校验逻辑不在 audit-project.py 内（AC-1 前半） ===
+--- audit-project.py 中是否存在 gate-anchor 校验逻辑 / 期望哈希 / 基线文件引用 ---
+<无匹配：audit-project.py 不含锚点校验逻辑>
+
+--- audit-project.py 自身只读性核查（写操作模式搜索，决定能否在真实仓实跑） ---
+461:    （`shutil.copy2`，方向为中央 -> 项目）。因此「项目副本 != 权威副本」意味着
+
+--- gate_anchor_check.py 是否含执行被校验脚本的调用（subprocess/os.system/exec） ---
+<无执行调用：gate_anchor_check.py 只读字节哈希>

@@ -1,0 +1,26 @@
+=== R-5 配置一致性核验：双址登记 + 逻辑登记哈希与实际文件逐一比对 ===
+--- 工作流登记 EXPECTED_AUDIT_SCRIPT_SHA256 ---
+13:#   1. 本文件的 EXPECTED_AUDIT_SCRIPT_SHA256；
+44:      EXPECTED_AUDIT_SCRIPT_SHA256: 7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f
+54:          python3 shared/scripts/gate_anchor_check.py --script shared/scripts/audit-project.py --baseline .github/gate-anchor-baseline.txt --expected "$EXPECTED_AUDIT_SCRIPT_SHA256"
+--- 基线文件 sha256= 行 ---
+12:#   2. 本文件的 sha256= 行。
+18:sha256=7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f
+--- 见证登记 EXPECTED_ANCHOR_LOGIC_SHA256 ---
+121:          EXPECTED_ANCHOR_LOGIC_SHA256: 43b453af313342623e7174a5e633370c4ef2ac12ed2b74c59ee31398c7cfc2f4
+145:          [ "$lh" = "$EXPECTED_ANCHOR_LOGIC_SHA256" ] \
+--- 实际文件哈希（真实仓工作树） ---
+7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f *shared/scripts/audit-project.py
+43b453af313342623e7174a5e633370c4ef2ac12ed2b74c59ee31398c7cfc2f4 *shared/scripts/gate_anchor_check.py
+--- 三方一致性判定 ---
+workflow_expected=7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f
+baseline_sha256=   7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f
+actual_script=     7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f
+一致？ YES
+witness_logic_reg= 43b453af313342623e7174a5e633370c4ef2ac12ed2b74c59ee31398c7cfc2f4
+actual_logic=      43b453af313342623e7174a5e633370c4ef2ac12ed2b74c59ee31398c7cfc2f4
+一致？ YES
+
+--- 中央仓 / 项目 main(b3a260a) 的 audit-project.py blob 哈希（基线『逐字节一致』声明复核） ---
+7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f *-
+7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f *-

@@ -1,0 +1,21 @@
+=== S-a 注入: 删除 .github/gate-anchor-baseline.txt ===
+注入命令: mv .github/gate-anchor-baseline.txt .github/gate-anchor-baseline.txt.bak
+--- 注入生效验证 ---
+ls exit=2
+ .github/gate-anchor-baseline.txt | 18 ------------------
+ 1 file changed, 18 deletions(-)
+ D .github/gate-anchor-baseline.txt
+?? .github/gate-anchor-baseline.txt.bak
+--- 实跑 gate-anchor ---
+运行: python shared/scripts/gate_anchor_check.py --script shared/scripts/audit-project.py --baseline .github/gate-anchor-baseline.txt --expected 7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f
+[FAIL] gate-anchor: 基线文件缺失或无可解析哈希：.github\gate-anchor-baseline.txt
+gate-anchor FAIL：1 项不一致（baseline-unreadable）
+exit=1
+--- S-a 恢复 ---
+恢复命令: mv .github/gate-anchor-baseline.txt.bak .github/gate-anchor-baseline.txt
+--- 恢复生效验证 ---
+(空=干净)
+--- 复跑 gate-anchor ---
+gate-anchor PASS：审计脚本与已批准基线一致（sha256=7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f）
+exit=0
+=== S-a 完成 ===

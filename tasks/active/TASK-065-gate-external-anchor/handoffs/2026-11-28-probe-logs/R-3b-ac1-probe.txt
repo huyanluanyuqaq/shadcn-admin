@@ -1,0 +1,35 @@
+=== R-3b AC-1 行为探针：删除/篡改 audit-project.py 后锚点仍生效 ===
+目的：实证校验逻辑在被校验文件之外——脚本被删/被改时锚点仍运行并给出预期信号
+预期：删除→exit 1（脚本缺失）；篡改→exit 1（哈希不一致）；恢复→exit 0
+EXPECTED(from workflow)=7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f
+
+--- 基线：pristine 态 gate-anchor ---
+exit=0
+gate-anchor PASS：审计脚本与已批准基线一致（sha256=7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f）
+
+--- P1 注入：删除 shared/scripts/audit-project.py ---
+rm_exit=0
+exit=1
+[FAIL] gate-anchor: 被校验脚本缺失：shared\scripts\audit-project.py（审计脚本被删除？锚点不执行脚本，只校验其在位与哈希）
+gate-anchor FAIL：1 项不一致（script-missing）
+
+--- P1 恢复 ---
+7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f *shared/scripts/audit-project.py
+exit=0
+gate-anchor PASS：审计脚本与已批准基线一致（sha256=7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f）
+
+--- P2 注入：篡改脚本 3 字节（A14 -> A15） ---
+tampered
+370bc731a96ea2a6b981fdfe6b79845f75f3f6a6a05904d17caa7c8da5a2d63c *shared/scripts/audit-project.py
+exit=1
+[FAIL] gate-anchor: 审计脚本与已批准基线不一致（疑似被同步回退或直接替换）：actual=370bc731a96ea2a6b981fdfe6b79845f75f3f6a6a05904d17caa7c8da5a2d63c expected=7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f
+[FAIL] gate-anchor: 基线文件与脚本不一致（baseline=7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f actual=370bc731a96ea2a6b981fdfe6b79845f75f3f6a6a05904d17caa7c8da5a2d63c）
+gate-anchor FAIL：2 项不一致（script-hash-mismatch; baseline-script-mismatch）
+
+--- P2 恢复 ---
+7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f *shared/scripts/audit-project.py
+exit=0
+gate-anchor PASS：审计脚本与已批准基线一致（sha256=7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f）
+
+--- 收尾状态 ---
+(porcelain 为空)

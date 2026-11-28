@@ -1,0 +1,1 @@
+::error::anchor-witness: 锚点工作流缺失：.github/workflows/gate-anchor.yml（锚点作业被移除？）

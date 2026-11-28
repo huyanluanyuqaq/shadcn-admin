@@ -1,0 +1,2 @@
+[traceability] 基线 origin/main，待检 6 个提交，已知任务 64 个。
+[traceability] PASS —— 6 个提交均引用了真实存在的任务。
