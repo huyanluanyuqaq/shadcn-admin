@@ -1,0 +1,27 @@
+=== R-8 行尾环境事实固化（R-1d/R-P6 判据的可复现依据） ===
+--- git 行尾配置（含来源） ---
+file:E:/Program Files/WorkBuddy/resources/vendor/PortableGit/etc/gitconfig	true
+--- 项目仓 .gitattributes 规则 ---
+8:* text=auto eol=lf
+--- 中央仓 .gitattributes 是否存在 ---
+ls: cannot access 'E:/NDLDSN-WORKSPACE/agent-framework/.gitattributes': No such file or directory
+--- 真实两仓 audit-project.py 工作树前 80 字节 ---
+[central]
+0000000   #   !   /   u   s   r   /   b   i   n   /   e   n   v       p
+0000020   y   t   h   o   n   3  \r  \n   "   "   "   a   u   d   i   t
+0000040   -   p   r   o   j   e   c   t   .   p   y     342 200 224    
+[project]
+0000000   #   !   /   u   s   r   /   b   i   n   /   e   n   v       p
+0000020   y   t   h   o   n   3  \n   "   "   "   a   u   d   i   t   -
+0000040   p   r   o   j   e   c   t   .   p   y     342 200 224     351
+--- blob（git show）哈希对照 ---
+central HEAD blob: 7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f *-
+project HEAD blob: 7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f *-
+--- A14 判据自身的行尾处理声明（audit-project.py 内，行号定位） ---
+359:        # 行尾归一化后再比对：Windows 检出（core.autocrlf）与 Linux CI 的行尾不同
+361:        a = (proj_dir / rel_path).read_bytes().replace(b"\r\n", b"\n")
+362:        b = (central / rel_path).read_bytes().replace(b"\r\n", b"\n")
+364:            diffs.append(rel_path.as_posix() + "：内容不同（行尾已归一化）")
+465:    行尾处理与 A10 同构：只豁免纯行尾差异，不豁免任何实质内容差异
+478:    if raw_proj.replace(b"\r\n", b"\n") != raw_central.replace(b"\r\n", b"\n"):
+482:    return Result("A14", PASS, "审计脚本与中央仓权威副本内容一致（行尾已归一化）")

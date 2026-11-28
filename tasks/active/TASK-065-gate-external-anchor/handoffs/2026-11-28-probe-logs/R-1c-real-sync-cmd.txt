@@ -1,0 +1,13 @@
+中央规范版本：v2.0.0
+目标项目：['shadcn-admin']
+模式：apply
+
+=== shadcn-admin ===
+  将同步 7 个规范文件 -> .agent-framework/；1 个脚本 -> shared/scripts/
+  [OK] 已提交到分支 chore/framework-sync-2.0.0
+  [INFO] 未推送。手动执行：
+         cd E:\AiData\tmp\TASK-065\dual-review\reviewer\sandbox-central\projects\shadcn-admin
+         git push -u origin chore/framework-sync-2.0.0
+
+===== 汇总 =====
+  成功：1/1  ['shadcn-admin']

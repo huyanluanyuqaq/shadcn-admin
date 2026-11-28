@@ -1,0 +1,71 @@
+=== R-1c 真实同步探针（核心实证 R-1 动态维度 / AC-4 后半） ===
+目的：真实运行 sync-framework.py（中央沙箱 -> 项目沙箱），实证锚点相关文件不被改写，并记录 audit-project.py 前后哈希证明同步真实发生
+
+--- 环境 ---
+central sandbox HEAD: 33ed63602a38bf23115d902ff407e658109eb74f
+project sandbox HEAD: 0ca32e62baa11539b3803ed8883595c66c380125 (branch: main)
+global core.autocrlf: 
+project .gitattributes 首行规则: * text=auto eol=lf
+central .gitattributes 存在？ no
+
+--- 同步前哈希（项目沙箱工作树） ---
+43b453af313342623e7174a5e633370c4ef2ac12ed2b74c59ee31398c7cfc2f4 *shared/scripts/gate_anchor_check.py
+63cf19e8b6d89f20c1c94d294a0072f7a37708b1ef57811b3d365ddda17b05fb *.github/gate-anchor-baseline.txt
+9f651850bdea7b80d66f54a90bc5c48450eb065a0adb21699e42887dd7a3a1f9 *.github/workflows/gate-anchor.yml
+60d4c7c9fc08840d9b03c8d5ccd85f52cd4cca47ce19c366099d4e1d8123b24c *.github/workflows/ci.yml
+7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f *shared/scripts/audit-project.py
+--- 中央沙箱源脚本哈希 ---
+5e0677d14a067e3d820f69937cc50fc1b4024e3002cb58bb026b76da8c507c9b *E:/AiData/tmp/TASK-065/dual-review/reviewer/sandbox-central/agent-framework/shared/scripts/audit-project.py
+
+--- 真实同步命令：python E:/AiData/tmp/TASK-065/dual-review/reviewer/sandbox-central/agent-framework/shared/scripts/sync-framework.py --project shadcn-admin ---
+exit=0
+中央规范版本：v2.0.0
+目标项目：['shadcn-admin']
+模式：apply
+
+=== shadcn-admin ===
+  将同步 7 个规范文件 -> .agent-framework/；1 个脚本 -> shared/scripts/
+  [OK] 已提交到分支 chore/framework-sync-2.0.0
+  [INFO] 未推送。手动执行：
+         cd E:\AiData\tmp\TASK-065\dual-review\reviewer\sandbox-central\projects\shadcn-admin
+         git push -u origin chore/framework-sync-2.0.0
+
+===== 汇总 =====
+  成功：1/1  ['shadcn-admin']
+
+--- 同步后哈希（项目沙箱工作树） ---
+43b453af313342623e7174a5e633370c4ef2ac12ed2b74c59ee31398c7cfc2f4 *shared/scripts/gate_anchor_check.py
+63cf19e8b6d89f20c1c94d294a0072f7a37708b1ef57811b3d365ddda17b05fb *.github/gate-anchor-baseline.txt
+9f651850bdea7b80d66f54a90bc5c48450eb065a0adb21699e42887dd7a3a1f9 *.github/workflows/gate-anchor.yml
+60d4c7c9fc08840d9b03c8d5ccd85f52cd4cca47ce19c366099d4e1d8123b24c *.github/workflows/ci.yml
+5e0677d14a067e3d820f69937cc50fc1b4024e3002cb58bb026b76da8c507c9b *shared/scripts/audit-project.py
+
+--- 同步后项目沙箱 git 状态（同步工具末尾切回 main） ---
+main
+(porcelain 为空 = git 视角干净)
+
+--- 同步产生的提交（chore/framework-sync-2.0.0） ---
+0ca32e6 docs(TASK-065): AC 勾选行文顺序订正（实证注记移至判据之后）
+182d6ba docs(TASK-065): Merge Record 补记 PR 侧 CI 实证（六作业全 pass）
+...
+commit 5e1e14578f120b4561d7e3c4a3dc7901eddf236f
+Author: huyanluanyuqaq <xiaodaiceshi@gmail.com>
+Date:   Sat Nov 28 15:58:53 2026 +0800
+
+    chore(framework): sync agent-framework v2.0.0
+    
+    同步公共规范到 .agent-framework/（7 个文件）与 shared/scripts/（1 个脚本）。
+    版本来源：huyanluanyuqaq/agent-framework v2.0.0
+    
+    Changed files:
+    - framework-version.json
+
+ framework-version.json | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+--- 行尾验证：同步后 audit-project.py 首 200 字节 ---
+0000000   #   !   /   u   s   r   /   b   i   n   /   e   n   v       p
+0000020   y   t   h   o   n   3  \r  \n   "   "   "   a   u   d   i   t
+0000040   -   p   r   o   j   e   c   t   .   p   y     342 200 224    
+0000060 351 241 271 347 233 256 347 272 247 346 241 206 346 236 266 345
+0000100 220 210 350 247 204 345 256 241 350 256 241 343 200 202  \r  \n

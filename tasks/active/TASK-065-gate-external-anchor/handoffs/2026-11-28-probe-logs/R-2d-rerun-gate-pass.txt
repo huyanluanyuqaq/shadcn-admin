@@ -1,0 +1,13 @@
+=== R-2d 复跑：恢复后 gate-anchor 预期 PASS ===
+目的：恢复生效后复跑 gate-anchor，验证回到绿灯
+预期：退出码 0（PASS）
+
+--- 状态 ---
+branch=main HEAD=0ca32e62baa11539b3803ed8883595c66c380125
+(porcelain 为空)
+7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f *shared/scripts/audit-project.py
+
+--- gate-anchor 调用（本地等价复现 .github/workflows/gate-anchor.yml 的实际调用） ---
+EXPECTED(from workflow)=7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f
+exit=0
+gate-anchor PASS：审计脚本与已批准基线一致（sha256=7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f）

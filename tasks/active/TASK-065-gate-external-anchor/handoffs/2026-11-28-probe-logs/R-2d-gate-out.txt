@@ -1,0 +1,1 @@
+gate-anchor PASS：审计脚本与已批准基线一致（sha256=7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f）

@@ -1,0 +1,24 @@
+=== S-b 注入: 修改 gate-anchor.yml 期望哈希为错误值 ===
+注入命令: sed 替换 EXPECTED_AUDIT_SCRIPT_SHA256 为 0000...0
+--- 注入生效验证 ---
+#   1. 本文件的 EXPECTED_AUDIT_SCRIPT_SHA256；
+      EXPECTED_AUDIT_SCRIPT_SHA256: 0000000000000000000000000000000000000000000000000000000000000000
+          python3 shared/scripts/gate_anchor_check.py --script shared/scripts/audit-project.py --baseline .github/gate-anchor-baseline.txt --expected "$EXPECTED_AUDIT_SCRIPT_SHA256"
+ .github/workflows/gate-anchor.yml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+--- 实跑（以篡改后的期望哈希调用）---
+篡改后期望哈希: 0000000000000000000000000000000000000000000000000000000000000000
+运行: python shared/scripts/gate_anchor_check.py --script shared/scripts/audit-project.py --baseline .github/gate-anchor-baseline.txt --expected 0000000000000000000000000000000000000000000000000000000000000000
+[FAIL] gate-anchor: 审计脚本与已批准基线不一致（疑似被同步回退或直接替换）：actual=7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f expected=0000000000000000000000000000000000000000000000000000000000000000
+[FAIL] gate-anchor: 锚点配置漂移：基线文件与工作流期望哈希不一致（baseline=7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f expected=0000000000000000000000000000000000000000000000000000000000000000）
+gate-anchor FAIL：2 项不一致（script-hash-mismatch; baseline-config-drift）
+exit=1
+--- S-b 恢复 ---
+恢复命令: sed 替换回原值 7eba9268...
+--- 恢复生效验证（哈希回到原值）---
+      EXPECTED_AUDIT_SCRIPT_SHA256: 7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f
+(空=干净)
+--- 复跑 gate-anchor ---
+gate-anchor PASS：审计脚本与已批准基线一致（sha256=7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f）
+exit=0
+=== S-b 完成 ===

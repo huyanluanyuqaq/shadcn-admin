@@ -1,0 +1,3 @@
+[FAIL] gate-anchor: 审计脚本与已批准基线不一致（疑似被同步回退或直接替换）：actual=14f8a6a06653832610ca23ab4bc0a738569eb737cfab3554d962aefa647bea3b expected=7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f
+[FAIL] gate-anchor: 基线文件与脚本不一致（baseline=7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f actual=14f8a6a06653832610ca23ab4bc0a738569eb737cfab3554d962aefa647bea3b）
+gate-anchor FAIL：2 项不一致（script-hash-mismatch; baseline-script-mismatch）

@@ -1,0 +1,6 @@
+anchor-witness	pass	5s	https://github.com/huyanluanyuqaq/shadcn-admin/actions/runs/42244667528/job/127983635143	
+audit	pass	5s	https://github.com/huyanluanyuqaq/shadcn-admin/actions/runs/42244667528/job/127983635169	
+gate-anchor	pass	6s	https://github.com/huyanluanyuqaq/shadcn-admin/actions/runs/42244668729/job/127983635788	
+install-lint-build	pass	1m23s	https://github.com/huyanluanyuqaq/shadcn-admin/actions/runs/42244667528/job/127983634479	
+smoke	pass	23s	https://github.com/huyanluanyuqaq/shadcn-admin/actions/runs/42244667528/job/127983634905	
+traceability	pass	5s	https://github.com/huyanluanyuqaq/shadcn-admin/actions/runs/42244667528/job/127983634902	

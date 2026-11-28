@@ -1,0 +1,19 @@
+=== R-1d 附带观察：真实同步后（无任何回退）本地 gate-anchor 的行尾假红 ===
+目的：R-1c 真实同步把中央工作树的 CRLF 字节经 shutil.copy2 写入项目 audit-project.py；
+      在『内容与已批准版完全相同、git 视角干净』的情况下检验 gate-anchor 字节哈希判据的行为
+预期：gate-anchor 报 FAIL（actual=CRLF 字节哈希 ≠ expected=LF 基线哈希）——即无回退假红（仅本地；CI ubuntu 检出恒为 LF 不受影响）
+
+--- 同步后项目沙箱状态 ---
+main
+(porcelain 为空)
+--- git 对该文件的判定（归一化后与 HEAD 无差异） ---
+(空 = git 认为无差异)
+--- 字节哈希 ---
+5e0677d14a067e3d820f69937cc50fc1b4024e3002cb58bb026b76da8c507c9b *shared/scripts/audit-project.py
+
+--- 本地等价复现 gate-anchor.yml 调用（期望哈希自工作流读取） ---
+EXPECTED(from workflow)=7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f
+exit=1
+[FAIL] gate-anchor: 审计脚本与已批准基线不一致（疑似被同步回退或直接替换）：actual=5e0677d14a067e3d820f69937cc50fc1b4024e3002cb58bb026b76da8c507c9b expected=7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f
+[FAIL] gate-anchor: 基线文件与脚本不一致（baseline=7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f actual=5e0677d14a067e3d820f69937cc50fc1b4024e3002cb58bb026b76da8c507c9b）
+gate-anchor FAIL：2 项不一致（script-hash-mismatch; baseline-script-mismatch）

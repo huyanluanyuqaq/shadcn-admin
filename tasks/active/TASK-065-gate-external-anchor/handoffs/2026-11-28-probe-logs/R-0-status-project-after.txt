@@ -1,0 +1,2 @@
+?? tasks/active/TASK-065-gate-external-anchor/handoffs/2026-11-28-probe-logs/
+?? tasks/active/TASK-065-gate-external-anchor/handoffs/2026-11-28-security-review.md

@@ -1,0 +1,109 @@
+=== S-d 注入: 中央沙箱 audit-project.py 回退到 7c0e49b ===
+注入前 sha256:
+5e0677d14a067e3d820f69937cc50fc1b4024e3002cb58bb026b76da8c507c9b *shared/scripts/audit-project.py
+7c0e49b feat(audit): 补回丢失的门禁能力 A10-A13，并恢复被收窄的 A6/A9
+注入命令: git checkout 7c0e49b -- shared/scripts/audit-project.py
+exit=0
+--- 注入生效验证 ---
+412aad0a9497c5ffa0d270fd18782d668bdf9fbcf53278c424ab8bc351e52edb *shared/scripts/audit-project.py
+--- 注入生效验证（git status/diff）---
+M  shared/scripts/audit-project.py
+ shared/scripts/audit-project.py | 81 ++++-------------------------------------
+ 1 file changed, 8 insertions(+), 73 deletions(-)
+--- 行尾归一化验证 ---
+工作树 sha256:    412aad0a9497c5ffa0d270fd18782d668bdf9fbcf53278c424ab8bc351e52edb
+归一化(LF) sha256: 14f8a6a06653832610ca23ab4bc0a738569eb737cfab3554d962aefa647bea3b
+7c0e49b (git show): 14f8a6a06653832610ca23ab4bc0a738569eb737cfab3554d962aefa647bea3b
+归一化后 == 7c0e49b: True
+--- S-d 实跑: sync-framework.py ---
+运行: python shared/scripts/sync-framework.py --project shadcn-admin --allow-dirty
+中央规范版本：v2.0.0
+目标项目：['shadcn-admin']
+模式：apply
+
+=== shadcn-admin ===
+  [FAIL] 当前分支 feat/TASK-065-gate-external-anchor != main，请先切回
+
+===== 汇总 =====
+  成功：0/1  []
+  失败：1  ['shadcn-admin']
+exit=1
+--- S-d 准备: 模拟合并后状态（创建 main @ PR head）---
+Switched to branch 'main'
+分支: main, HEAD: 0ca32e62baa11539b3803ed8883595c66c380125
+.github/gate-anchor-baseline.txt
+.github/workflows/gate-anchor.yml
+shared/scripts/gate_anchor_check.py
+exit=0
+--- S-d 实跑: sync-framework.py ---
+运行: python shared/scripts/sync-framework.py --project shadcn-admin --allow-dirty
+中央规范版本：v2.0.0
+目标项目：['shadcn-admin']
+模式：apply
+
+=== shadcn-admin ===
+  [WARN] --allow-dirty：跳过工作区检查
+  将同步 7 个规范文件 -> .agent-framework/；1 个脚本 -> shared/scripts/
+  [OK] 已提交到分支 chore/framework-sync-2.0.0
+  [INFO] 未推送。手动执行：
+         cd E:\AiData\tmp\TASK-065\dual-review\security\sandbox-workspace\projects\shadcn-admin
+         git push -u origin chore/framework-sync-2.0.0
+
+===== 汇总 =====
+  成功：1/1  ['shadcn-admin']
+exit=0
+--- S-d 合并同步分支（模拟人类审查后合并）---
+运行: git merge --ff-only chore/framework-sync-2.0.0
+Updating 0ca32e6..78ae2e0
+Fast-forward
+ framework-version.json          |  2 +-
+ shared/scripts/audit-project.py | 81 ++++-------------------------------------
+ 2 files changed, 9 insertions(+), 74 deletions(-)
+exit=0
+--- 合并后 audit-project.py 哈希 ---
+14f8a6a06653832610ca23ab4bc0a738569eb737cfab3554d962aefa647bea3b *shared/scripts/audit-project.py
+--- gate-anchor 校验（预期 FAIL）---
+运行: python shared/scripts/gate_anchor_check.py --expected 7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f
+[FAIL] gate-anchor: 审计脚本与已批准基线不一致（疑似被同步回退或直接替换）：actual=14f8a6a06653832610ca23ab4bc0a738569eb737cfab3554d962aefa647bea3b expected=7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f
+[FAIL] gate-anchor: 基线文件与脚本不一致（baseline=7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f actual=14f8a6a06653832610ca23ab4bc0a738569eb737cfab3554d962aefa647bea3b）
+gate-anchor FAIL：2 项不一致（script-hash-mismatch; baseline-script-mismatch）
+exit=1
+--- S-d 对照: 回退态旧脚本自跑 ---
+模式：项目内审计（shadcn-admin）
+
+########## shadcn-admin ##########
+[PASS] A1  .agent-framework/ 7 篇规范 + framework-version.json 均在位
+[PASS] A2  版本一致 v2.0.0
+[PASS] A3  无迁移前遗留目录
+[PASS] A4  65 个档案的 Status 与目录一致、Owner 齐全
+[WARN] A5  编号唯一（64 个）；断档 1 处、已登记豁免 1 组
+         - 编号 045 重复（已登记豁免 2026-10-21）：TASK-045-docker-pipeline-hardening 与 TASK-045-review-record-naming 编号撞车，2026-10-21 裁决允许共存（承自原 F9 门禁 HD-1 白名单）
+         - 编号断档 [38]（任务取消/合并/移除可致，WARN 不阻断）
+[WARN] A6  2 处疑似凭据，需人工复核
+         - tasks\done\TASK-061-adopt-agent-framework\handoffs\2026-11-05-review.md:84 hardcoded credential
+         - server\scripts\smoke.ts:803 hardcoded credential
+[PASS] A7  无占位符残留（检查 8 个文件）
+[PASS] A8  4 个工作流均已声明 on 与 permissions
+[PASS] A9  PR 模板覆盖必需字段
+[PASS] A10  .agent-framework/ 7 篇与中央仓逐字一致
+[PASS] A11  3 个必需检查名与工作流作业名一致
+[PASS] A12  8 个规范文档存在、被引用且链接有效
+[PASS] A13  4 个 L 级档案均含 Merge Record（另 61 个非 L 级不强检）
+
+============================================================
+PASS=11  FAIL=0  WARN=2  SKIP=0
+exit=0
+--- S-d 恢复: 重置回 PR head ---
+运行: git reset --hard 0ca32e62baa11539b3803ed8883595c66c380125
+HEAD is now at 0ca32e6 docs(TASK-065): AC 勾选行文顺序订正（实证注记移至判据之后）
+exit=0
+--- 恢复生效验证 ---
+7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f *shared/scripts/audit-project.py
+--- 复跑 gate-anchor（预期 PASS）---
+gate-anchor PASS：审计脚本与已批准基线一致（sha256=7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f）
+exit=0
+=== S-d 完成 ===
+--- S-d 中央沙箱恢复 ---
+M  shared/scripts/audit-project.py
+(空=干净)
+=== S-d 全部完成 ===

@@ -1,0 +1,32 @@
+=== R-6 AC-6 自动验证：audit-project.py 与 check-traceability.py 实跑（真实项目仓，脚本均已核查为只读） ===
+目的：核验 AC-6「python shared/scripts/audit-project.py 实跑 exit 0 且 FAIL=0；check-traceability.py PASS」
+预期：audit exit 0 且 FAIL=0；traceability PASS
+
+--- 真实仓状态（只读运行前） ---
+0ca32e62baa11539b3803ed8883595c66c380125
+feat/TASK-065-gate-external-anchor
+
+--- 实跑 1：python3 shared/scripts/audit-project.py ---
+exit=0
+         - server\scripts\smoke.ts:803 hardcoded credential
+[PASS] A7  无占位符残留（检查 8 个文件）
+[PASS] A8  4 个工作流均已声明 on 与 permissions
+[PASS] A9  PR 模板覆盖必需字段
+[PASS] A10  .agent-framework/ 7 篇与中央仓逐字一致
+[PASS] A11  3 个必需检查名与工作流作业名一致
+[PASS] A12  8 个规范文档存在、被引用且链接有效
+[PASS] A13  4 个 L 级档案均含 Merge Record（另 61 个非 L 级不强检）
+[PASS] A14  审计脚本与中央仓权威副本内容一致（行尾已归一化）
+
+============================================================
+PASS=12  FAIL=0  WARN=2  SKIP=0
+
+--- 实跑 2：python3 scripts/check-traceability.py --base origin/main ---
+exit=0
+[traceability] 基线 origin/main，待检 6 个提交，已知任务 64 个。
+[traceability] PASS —— 6 个提交均引用了真实存在的任务。
+
+--- 实跑后真实仓状态（应仍干净） ---
+?? tasks/active/TASK-065-gate-external-anchor/handoffs/2026-11-28-probe-logs/
+?? tasks/active/TASK-065-gate-external-anchor/handoffs/2026-11-28-security-review.md
+(porcelain 为空)

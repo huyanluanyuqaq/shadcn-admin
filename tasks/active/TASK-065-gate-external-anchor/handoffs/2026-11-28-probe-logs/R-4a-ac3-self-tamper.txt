@@ -1,0 +1,51 @@
+=== R-4a AC-3 行为探针：锚点自身被篡改的可观察信号 ===
+目的：实证「移除锚点作业 / 篡改期望哈希 / 篡改校验逻辑」均有失败信号（witness run 块自 ci.yml 原样抽取执行）
+预期：各注入态 witness 或 checker 退出码非 0；恢复后 exit 0
+
+--- 见证脚本抽取验证（自 ci.yml run: | 块原样抽取） ---
+logic hash from ci.yml: 43b453af313342623e7174a5e633370c4ef2ac12ed2b74c59ee31398c7cfc2f4
+--- witness.sh 首行/末行自检 ---
+set -euo pipefail
+W=".github/workflows/gate-anchor.yml"
+echo "anchor-witness OK：gate-anchor 在位，配置与逻辑均完好"
+
+
+--- 基线：pristine 态 witness ---
+exit=0
+anchor-witness OK：gate-anchor 在位，配置与逻辑均完好
+
+===== P-a 注入：整份删除锚点工作流 =====
+exit=1
+::error::anchor-witness: 锚点工作流缺失：.github/workflows/gate-anchor.yml（锚点作业被移除？）
+--- P-a 恢复 ---
+exit=0
+anchor-witness OK：gate-anchor 在位，配置与逻辑均完好
+
+===== P-b 注入：移除 gate-anchor 作业（改作业键名） =====
+14:#   2. .github/gate-anchor-baseline.txt 的 sha256= 行。
+35:  gate-anchor-renamed:
+36:    name: gate-anchor
+exit=1
+::error::anchor-witness: .github/workflows/gate-anchor.yml 中不存在 gate-anchor 作业
+--- P-b 恢复 ---
+exit=0
+anchor-witness OK：gate-anchor 在位，配置与逻辑均完好
+
+===== P-c 注入：篡改工作流期望哈希（改 64 个 0，脚本不动） =====
+44:      EXPECTED_AUDIT_SCRIPT_SHA256: 0000000000000000000000000000000000000000000000000000000000000000
+-- witness --
+exit=1
+::error::anchor-witness: 基线哈希与工作流期望哈希不一致（锚点配置漂移）
+-- checker --
+exit=1
+[FAIL] gate-anchor: 审计脚本与已批准基线不一致（疑似被同步回退或直接替换）：actual=7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f expected=0000000000000000000000000000000000000000000000000000000000000000
+[FAIL] gate-anchor: 锚点配置漂移：基线文件与工作流期望哈希不一致（baseline=7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f expected=0000000000000000000000000000000000000000000000000000000000000000）
+gate-anchor FAIL：2 项不一致（script-hash-mismatch; baseline-config-drift）
+--- P-c 恢复 ---
+exit=0
+anchor-witness OK：gate-anchor 在位，配置与逻辑均完好
+
+--- 收尾状态 ---
+?? witness-logic-hash.txt
+?? witness.sh
+(porcelain 为空)

@@ -1,0 +1,24 @@
+模式：项目内审计（shadcn-admin）
+
+########## shadcn-admin ##########
+[PASS] A1  .agent-framework/ 7 篇规范 + framework-version.json 均在位
+[PASS] A2  版本一致 v2.0.0
+[PASS] A3  无迁移前遗留目录
+[PASS] A4  65 个档案的 Status 与目录一致、Owner 齐全
+[WARN] A5  编号唯一（64 个）；断档 1 处、已登记豁免 1 组
+         - 编号 045 重复（已登记豁免 2026-10-21）：TASK-045-docker-pipeline-hardening 与 TASK-045-review-record-naming 编号撞车，2026-10-21 裁决允许共存（承自原 F9 门禁 HD-1 白名单）
+         - 编号断档 [38]（任务取消/合并/移除可致，WARN 不阻断）
+[WARN] A6  2 处疑似凭据，需人工复核
+         - tasks\done\TASK-061-adopt-agent-framework\handoffs\2026-11-05-review.md:84 hardcoded credential
+         - server\scripts\smoke.ts:803 hardcoded credential
+[PASS] A7  无占位符残留（检查 8 个文件）
+[PASS] A8  4 个工作流均已声明 on 与 permissions
+[PASS] A9  PR 模板覆盖必需字段
+[PASS] A10  .agent-framework/ 7 篇与中央仓逐字一致
+[PASS] A11  3 个必需检查名与工作流作业名一致
+[PASS] A12  8 个规范文档存在、被引用且链接有效
+[PASS] A13  4 个 L 级档案均含 Merge Record（另 61 个非 L 级不强检）
+[PASS] A14  审计脚本与中央仓权威副本内容一致（行尾已归一化）
+
+============================================================
+PASS=12  FAIL=0  WARN=2  SKIP=0

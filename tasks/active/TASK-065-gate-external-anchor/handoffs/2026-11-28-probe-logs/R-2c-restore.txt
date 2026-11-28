@@ -1,0 +1,28 @@
+=== R-2c 恢复：撤销注入并使项目沙箱回到注入前状态 ===
+目的：撤销中央沙箱注入，项目沙箱回到 main@0ca32e6 干净态
+预期：两侧关键文件哈希回到注入前原值（central=5e0677d1、project=7eba9268）
+
+--- 恢复命令（中央沙箱）：git checkout HEAD -- shared/scripts/audit-project.py ---
+exit=0
+--- 恢复生效证明（中央沙箱） ---
+5e0677d14a067e3d820f69937cc50fc1b4024e3002cb58bb026b76da8c507c9b *E:/AiData/tmp/TASK-065/dual-review/reviewer/sandbox-central/agent-framework/shared/scripts/audit-project.py
+(porcelain 为空 = 中央沙箱已还原)
+
+--- 恢复命令（项目沙箱）：git reset --hard 0ca32e6 + 删除同步分支 ---
+HEAD is now at 0ca32e6 docs(TASK-065): AC 勾选行文顺序订正（实证注记移至判据之后）
+reset_exit=0
+Deleted branch chore/framework-sync-2.0.0 (was 86863e6).
+
+--- 恢复生效证明（项目沙箱） ---
+branch=main HEAD=0ca32e62baa11539b3803ed8883595c66c380125
+(porcelain 为空)
+7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f *shared/scripts/audit-project.py
+锚点四文件：
+43b453af313342623e7174a5e633370c4ef2ac12ed2b74c59ee31398c7cfc2f4 *shared/scripts/gate_anchor_check.py
+63cf19e8b6d89f20c1c94d294a0072f7a37708b1ef57811b3d365ddda17b05fb *.github/gate-anchor-baseline.txt
+9f651850bdea7b80d66f54a90bc5c48450eb065a0adb21699e42887dd7a3a1f9 *.github/workflows/gate-anchor.yml
+60d4c7c9fc08840d9b03c8d5ccd85f52cd4cca47ce19c366099d4e1d8123b24c *.github/workflows/ci.yml
+
+--- 与 R-2a 注入前基线哈希对照 ---
+注入前 [central]=5e0677d14a067e3d820f69937cc50fc1b4024e3002cb58bb026b76da8c507c9b  [project]=7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f
+恢复后 [central]=5e0677d14a067e3d820f69937cc50fc1b4024e3002cb58bb026b76da8c507c9b  [project]=7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f

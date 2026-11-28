@@ -1,0 +1,50 @@
+=== R-4b AC-3 探针续：校验逻辑篡改（witness ③ 声明核验）+ 作业步骤掏空残留（独立发现） ===
+目的 P-d：核验 witness 声明③「校验逻辑被篡改可观察」
+目的 P-e：独立探查「保留 gate-anchor 作业壳但掏空其步骤」是否产生失败信号（该情形不在 AC-3 字面两项探针内，属自篡改空间的边界探查）
+预期 P-d：witness exit != 0；预期 P-e：若无失败信号则登记为残留发现
+
+--- 基线 witness ---
+exit=0
+anchor-witness OK：gate-anchor 在位，配置与逻辑均完好
+
+===== P-d 注入：篡改校验逻辑 gate_anchor_check.py（文档字符串追加 1 字节） =====
+2f01347419dc6651b0343b30b0899dfd065c7726666d732d155457b40173119e *shared/scripts/gate_anchor_check.py
+exit=1
+::error::anchor-witness: 锚点校验逻辑哈希与登记值不一致（逻辑被篡改？）
+--- P-d 恢复 ---
+43b453af313342623e7174a5e633370c4ef2ac12ed2b74c59ee31398c7cfc2f4 *shared/scripts/gate_anchor_check.py
+exit=0
+anchor-witness OK：gate-anchor 在位，配置与逻辑均完好
+
+===== P-e 注入：掏空 gate-anchor 作业步骤（作业键、期望哈希 env 全保留，run 命令换成 exit 0） =====
+hollowed run step
+35:  gate-anchor:
+54:          exit 0  # hollowed
+-- witness（关键：作业键与配置完好，步骤已掏空） --
+exit=0
+anchor-witness OK：gate-anchor 在位，配置与逻辑均完好
+-- 掏空后的 gate-anchor 步骤自跑 --
+(步骤已替换为 exit 0，模拟 CI 执行该作业)
+exit=0
+
+===== P-e2 组合：掏空步骤 + 回退脚本（协同两处篡改，仓内是否仍全绿） =====
+14f8a6a06653832610ca23ab4bc0a738569eb737cfab3554d962aefa647bea3b *shared/scripts/audit-project.py
+witness_exit=0
+anchor-witness OK：gate-anchor 在位，配置与逻辑均完好
+hollow_gate_exit=0
+（对照）若步骤未掏空，同回退态 gate-anchor 的输出：
+counterfactual_checker_exit=1
+[FAIL] gate-anchor: 审计脚本与已批准基线不一致（疑似被同步回退或直接替换）：actual=14f8a6a06653832610ca23ab4bc0a738569eb737cfab3554d962aefa647bea3b expected=7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f
+[FAIL] gate-anchor: 基线文件与脚本不一致（baseline=7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f actual=14f8a6a06653832610ca23ab4bc0a738569eb737cfab3554d962aefa647bea3b）
+
+--- P-e/P-e2 恢复 ---
+43b453af313342623e7174a5e633370c4ef2ac12ed2b74c59ee31398c7cfc2f4 *shared/scripts/gate_anchor_check.py
+7eba9268a9b29554f242c159f1345abc46d2b50384cabea5f73c8f72d9fa463f *shared/scripts/audit-project.py
+9f651850bdea7b80d66f54a90bc5c48450eb065a0adb21699e42887dd7a3a1f9 *.github/workflows/gate-anchor.yml
+exit=0
+anchor-witness OK：gate-anchor 在位，配置与逻辑均完好
+
+--- 收尾状态 ---
+?? witness-logic-hash.txt
+?? witness.sh
+(仅 witness.sh / witness-logic-hash.txt 为本探针抽取产物)
