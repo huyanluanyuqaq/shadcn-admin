@@ -22,7 +22,7 @@ import { isSubscriptionLinkExpired } from './subscription-ownership.js'
  * 安全阀：`CUSTOMER_AUTO_ARCHIVE=false` 可整体停用本任务——每日定时任务会执行删除，
  * 留一个无需重启即可止血的开关。手动归档接口不受此开关影响。
  */
-export type CustomerArchiveResult = {
+type CustomerArchiveResult = {
   /** 归档（删除）的客户数 */
   archived: number
   /** 解除客户归属、保留下来的订阅条数（两路合计） */

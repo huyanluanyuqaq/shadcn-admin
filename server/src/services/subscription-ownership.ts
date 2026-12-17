@@ -12,7 +12,8 @@ import { subscriptions } from '../db/schema.js'
  * 「订阅管理 ↔ 邮箱管理」之间反复跳转。订阅管理列表与邮箱管理列表
  * 必须共用本模块的判据，否则会出现两边都不显示的空窗 / 两边都显示的重叠。
  */
-export const EMAIL_FALLBACK_GRACE_MS = 24 * 60 * 60 * 1000
+/** 回落宽限期（24h）：订阅管理 / 邮箱管理两侧共用的判据常量，仅本模块使用 */
+const EMAIL_FALLBACK_GRACE_MS = 24 * 60 * 60 * 1000
 
 /**
  * 判断订阅链接是否已到期（含宽限期），用于归档时预测订阅会落到哪一侧。
