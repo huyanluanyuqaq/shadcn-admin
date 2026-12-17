@@ -10,14 +10,14 @@
 Task ID: TASK-066
 Title: 订阅 email 创建必填与到期回落归属互斥
 Workflow: feature
-Status: REVIEW
+Status: DONE
 Priority: P1
 Level: L
 Owner: ""
 Owner Since: ""
 Assigned Role: developer
 Created: 2026-12-17
-Updated: 2026-12-17
+Updated: 2026-12-18
 Branch: feat/TASK-066-subscription-email-required
 Requires Human Approval: false
 ```
@@ -147,8 +147,9 @@ Non-Scope (files):
 
 ## Current State
 
-实现与本地验证完成，PR 待创建/合并。CI 在 `4a40e50` 上除 traceability 外全部通过；
-traceability 因缺任务档案而红，本提交补建 TASK-066 后应转绿。
+**已合并（DONE）。** PR #57 于 `2026-12-17T16:14:31Z` 以 rebase-merge 合入 `main`
+（合并后 head `ff6caea5a77dbb3c7e014724dced194ee0a597bf`）；合并后 CI run `50098234058`
+与 Docker run `50098234040` 均 **success**。任务目录已归档至 `tasks/done/`。
 
 ---
 
@@ -217,6 +218,7 @@ $ pnpm lint && pnpm exec prettier --check ...
 | # | From | To | 日期 | 摘要 |
 |---|------|----|------|------|
 | 001 | developer | reviewer | 2026-12-17 | 实现与本地验证完成，移交审查；证据见 handoffs/2026-12-17-implementation.md |
+| 002 | developer | coordinator | 2026-12-18 | 合并后回填 Merge Record（merged_at / merge_commit_sha / CI / Docker / 镜像 tag）并归档到 tasks/done/ |
 
 **Next Action：** Reviewer 复核 diff 与证据；CI 全绿后 rebase-merge。
 
@@ -226,14 +228,14 @@ $ pnpm lint && pnpm exec prettier --check ...
 
 | 要素 | 值 |
 |------|-----|
-| PR | #57（`https://github.com/huyanluanyuqaq/shadcn-admin/pull/57`） |
+| PR | [#57](https://github.com/huyanluanyuqaq/shadcn-admin/pull/57)，分支 `feat/TASK-066-subscription-email-required`；rebase-merge 后 head：`af3a3aa`（实现）+ `ff6caea`（Merge Record 回填） |
 | 合并策略 | rebase-merge（`AGENTS.md` §14.2 默认） |
-| 提交数 | 2（实现提交 + Merge Record 回填提交） |
-| merged_at | 合并后实测回填 |
-| merge_commit_sha | 合并后实测回填（全 40 位） |
-| 合并后 CI run | 合并后实测回填 |
-| 合并后 Docker run | 合并后实测回填 |
-| 镜像 tag | 合并后实测回填（`sha-<短SHA>`） |
+| 提交数 | 2（`af3a3aa` 实现 + `ff6caea` Merge Record 回填；均为 rebase 后 SHA） |
+| merged_at | `2026-12-17T16:14:31Z`（`merged_by=huyanluanyuqaq`） |
+| merge_commit_sha | `ff6caea5a77dbb3c7e014724dced194ee0a597bf`（40 位） |
+| 合并后 CI run | `50098234058` —— Continuous Integration / `event=push` / `head_sha=ff6caea…` / **success**；作业 `install-lint-build` / `audit` / `traceability` / `smoke` 全 success |
+| 合并后 Docker run | `50098234040` —— Build and Push Docker Image / `event=push` / `head_sha=ff6caea…` / **success** |
+| 镜像 tag | `sha-ff6caea` —— 由 `docker.yml` 的 metadata-action 规则 `type=sha,format=short` 对 `head_sha=ff6caea…` 推导（run 日志需认证拉取，本次未取日志行）；`latest` 未推进 |
 | 审查记录 | 无独立审查记录（会话内自查，证据见 handoffs/2026-12-17-implementation.md）；如需独立审查可补 |
 
 ---
