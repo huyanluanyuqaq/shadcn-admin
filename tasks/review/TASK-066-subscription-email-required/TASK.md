@@ -226,15 +226,15 @@ $ pnpm lint && pnpm exec prettier --check ...
 
 | 要素 | 值 |
 |------|-----|
-| PR | 待回填（PR 创建后在本 PR 内补记） |
+| PR | #57（`https://github.com/huyanluanyuqaq/shadcn-admin/pull/57`） |
 | 合并策略 | rebase-merge（`AGENTS.md` §14.2 默认） |
-| 提交数 | 待回填 |
+| 提交数 | 2（实现提交 + Merge Record 回填提交） |
 | merged_at | 合并后实测回填 |
 | merge_commit_sha | 合并后实测回填（全 40 位） |
 | 合并后 CI run | 合并后实测回填 |
 | 合并后 Docker run | 合并后实测回填 |
 | 镜像 tag | 合并后实测回填（`sha-<短SHA>`） |
-| 审查记录 | 待回填 |
+| 审查记录 | 无独立审查记录（会话内自查，证据见 handoffs/2026-12-17-implementation.md）；如需独立审查可补 |
 
 ---
 
