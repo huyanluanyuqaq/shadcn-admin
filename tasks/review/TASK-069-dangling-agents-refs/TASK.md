@@ -44,7 +44,7 @@ Updated: 2026-12-18
 **额外约束 / 依赖：**
 
 - 遵循 `AGENTS.md` §10、§13。
-- 发令来源：主控位 2026-12-18 发令（记录于 `.workbuddy/memory/2026-12-18.md`），人类指令「走第 1 条，清理 N-2 那两处引用」；任务号取现有最大 068 + 1。
+- 发令来源：主控位 2026-12-18 发令；人类指令「走第 1 条，清理 N-2 那两处引用」；任务号取现有最大 068 + 1（`find tasks -maxdepth 2 -type d -name 'TASK-*'` 实测最大为 068）。
 - 不纳入工作区未跟踪文件 `.box-agent/`、`pr-description-email-required.md`。
 
 ## 当前交接
@@ -72,7 +72,8 @@ Blocked by: 无
 
 **偏差与遗留：**
 
-- 无偏差，未越出 File Scope。
+- 改动内容无偏差，未越出 File Scope。
+- 与发令提示的差异（1 项，理由如下）：发令提示 `.agents/rules/documentation.md` 的「替代目标为现行规程入口」，但 `docs/agent-collaboration.md` 与 `docs/git-workflow.md` 均无「何时创建 ADR」章节，指向它们会制造新的悬空指针；故改为让 ADR 模板该节判据自足，不引入任何外部章节依赖。
 - 遗留（超出本任务范围，建议另立任务）：`docs/decisions/ADR-000-template.md` 顶部「同步说明」仍要求同步 Workspace 的 `templates/project/docs/decisions/ADR-000-template.md`，与本仓库 Standalone 形态不符；该表述与 `.agents/` 无关，本次未改。
 - 说明：两文件不在 R1 扫描清单（`CORE_DOCS` + `ci.yml` + `check-traceability.py`）内，本次为悬空引用清理，非门禁修复；未改扫描清单与 `LEGACY_TOKENS`。
 
