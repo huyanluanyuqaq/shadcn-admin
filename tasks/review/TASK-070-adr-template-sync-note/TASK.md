@@ -36,7 +36,7 @@ Updated: 2026-12-19
 - [x] AC-3：`python shared/scripts/audit-project.py` → `PASS=9 FAIL=0 WARN=0 SKIP=0`，退出码 0。**实测：一致，exit=0**
 - [x] AC-4：`python scripts/check-traceability.py --base origin/main` → PASS。**实测：`[traceability] PASS`，基线 `origin/main` 的全部提交均引用了真实存在的任务（exit=0）**
 - [x] AC-5：`pnpm format:check` 通过；`git diff --check` 无输出。**实测：`All matched files use Prettier code style!`；`git diff --check` 无输出**
-- [ ] AC-6：PR 最新 head 的 `audit` / `install-lint-build` / `traceability` 全绿；每个提交含 `Refs: TASK-070`。**本地已确认所有提交 footer 含 `Refs: TASK-070`；CI 结果待 PR head 跑完后回填**
+- [x] AC-6：PR 最新 head 的 `audit` / `install-lint-build` / `traceability` 全绿；每个提交含 `Refs: TASK-070`。**实测：所有提交 footer 均含 `Refs: TASK-070`（traceability PASS）；head `70067a9`（含全部文档改动）run 50339962754 的 `audit` / `install-lint-build` / `traceability` 全 pass（`smoke` 亦 pass）。其后仅任务单记录提交，合并前以 PR 最新 head 为准**
 
 **额外约束 / 依赖：**
 
@@ -64,7 +64,7 @@ Blocked by: 无
 - `python scripts/check-traceability.py --base origin/main` → `PASS`，基线 `origin/main` 的全部提交均引用真实存在的任务
 - `pnpm format:check` → `All matched files use Prettier code style!`
 - `git diff --check` → 无输出
-- 平台 CI 结果见下方 AC-6 的实测注记
+- PR #63 head `70067a9`（run 50339962754）：`audit` / `install-lint-build` / `traceability` / `smoke` 全 pass
 
 **偏差与遗留：**
 
