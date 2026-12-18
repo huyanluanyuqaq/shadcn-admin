@@ -139,9 +139,9 @@ shadcn-admin/
 | `customers` | 客户（业务对象，非系统账号） | name, email, pool_id, plan_id, plan_tier, status, expire_at, purchased_at, traffic_used, traffic_total(月流量), traffic_manual_cap(手动上限，优先级最高), subscription_url, subscription_expire_at |
 | `plans` | 套餐（一个套餐 + 四档周期定价） | name, price_monthly, price_quarterly, price_semiannual, price_yearly, traffic_limit(月流量), description, status；遗留列 price/duration_days 不再写入（迁移 0004 回填） |
 | `categories` | 客户分类（表保留但不再被 customers 引用，仅 CRUD 路由可用） | name |
-| `subscriptions` | 订阅链接 | url, customer_id, pool_id, traffic_total/used, expire_at, **cron_expr, last_run_at, next_run_at, sync_status, last_error, user_agent, headers(json), skip_tls_verify, proxy_url** |
+| `subscriptions` | 订阅链接 | url, customer_id, pool_id, **email（创建必填，人类裁决 2026-12-17）**, traffic_total/used, expire_at, **cron_expr, last_run_at, next_run_at, sync_status, last_error, user_agent, headers(json), skip_tls_verify, proxy_url** |
 | `subscription_pool` | 供应商（订阅池） | name, url, remark |
-| `email_bindings` | **邮箱与订阅的绑定关系**（非邮箱账号） | email(唯一), subscription_id(级联), status, remark |
+| `email_bindings` | **邮箱与订阅的绑定关系**（非邮箱账号） | email + pool_id(复合唯一，TASK-052/0008), subscription_id(级联), status, remark |
 | `reminders` | 到期提醒 + **站内通知**（in_app 渠道落库） | customer_id, type(事件 key), remind_at, is_read |
 | `webhooks` | **通知 Webhook**（自选订阅事件，见 §12） | name, url, method, content_type, headers(json), body(模板), enabled, event_keys(json), last_test_at |
 | `logs` | 日志（操作 + 定时任务） | level, module, message, created_at |
@@ -155,7 +155,7 @@ shadcn-admin/
 `email_bindings` 表记录的**不是邮箱账号**，而是「某个邮箱地址绑定到哪条订阅」这一关系。
 因此该表**不存**密码、提供商（邮箱服务商）与客户：
 
-- `email` 建唯一索引 —— 一对一，同一邮箱同一时间只属于一条订阅
+- **复合唯一索引 `(email, pool_id)`** —— 同一邮箱在同一供应商下只有一条绑定；同一邮箱可绑定不同供应商下的多条订阅（TASK-052 强绑定，2026-11-01 修订；迁移 `0008` 由 email 单列唯一改造而来）
 - `subscription_id` 外键 `ON DELETE CASCADE` —— 订阅删除则绑定自动失效
 - 客户归属由 `subscriptions.customer_id` 承载，不在绑定侧冗余存储
 - 原 `email_providers` / `email_accounts` 两张表已由迁移 `0001_email_bindings` 删除；

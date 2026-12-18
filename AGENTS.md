@@ -106,7 +106,7 @@ shadcn-admin/
 │   │   ├── lib/            # CRUD 工厂等通用能力
 │   │   └── services/       # 业务逻辑（订阅解析、到期计算、通知）
 │   ├── drizzle/            # 迁移 SQL + meta 快照
-│   ├── scripts/            # smoke.ts 端到端冒烟（31 项）
+│   ├── scripts/            # smoke.ts 端到端冒烟（189 项）
 │   └── package.json
 ├── shared/                 ← 双语义：① pnpm 包 @repo/shared（src/ 前后端共享类型与 zod schema）
 │   ├── src/                 ② 【TASK-039】框架脚本与共享资源（scripts/ tools/ knowledge/，逐字复制自模板仓库）

@@ -70,6 +70,8 @@
 **客户额外支持筛选：** `status`、`poolId`、`planId`
 **订阅额外支持筛选：** `customerId`、`syncStatus`、`enabled`
 **订阅 `q` 的匹配字段（TASK-049）：** 订阅名称、订阅地址、绑定客户的名称
+（三者 OR 模糊匹配；未绑定客户的订阅只参与前两者）。
+**邮箱绑定额外支持筛选：** `subscriptionId`、`poolId`、`status`
 
 **订阅 `email` 必填（人类裁决 2026-12-17）：** 所有订阅都必须关联邮箱，
 订阅到期回落邮箱管理时才有绑定行可承接，不会出现「订阅管理隐藏、邮箱管理也没行」
@@ -85,8 +87,6 @@
 历史数据中 `email IS NULL` 的订阅行**保留不回填**（与 `Customer.expireAt` 同口径），
 输出 `Subscription.email` 仍为 `string | null`；编辑这类订阅时前端会引导补填。
 客户表单同日起「填了订阅链接就必须填邮箱」（前端条件必填，仅注册态可无邮箱）。
-（三者 OR 模糊匹配；未绑定客户的订阅只参与前两者）。
-**邮箱绑定额外支持筛选：** `subscriptionId`、`poolId`、`status`
 
 **`GET /api/email-bindings` 与 `GET /api/subscriptions` 的固定归属条件（不可由入参关闭）：**
 两个列表互斥，同一条订阅只出现在一侧：
