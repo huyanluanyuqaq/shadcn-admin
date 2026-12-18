@@ -62,6 +62,7 @@ DECOUPLED_SCAN_FILES = CORE_DOCS + [
 ]
 LEGACY_TOKENS = (
     ".agent-framework",
+    ".agents",
     "framework-version.json",
     "sync-framework.py",
     "huyanluanyuqaq/agent-framework",

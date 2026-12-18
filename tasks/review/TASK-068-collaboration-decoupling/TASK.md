@@ -9,7 +9,7 @@ Status: REVIEW
 Owner: executor@office-raccoon
 Risk: normal
 Branch: chore/TASK-068-collaboration-decoupling
-PR: 待创建
+PR: #61
 Updated: 2026-12-18
 
 ## 任务契约
@@ -41,7 +41,7 @@ Updated: 2026-12-18
 
 ## 当前交接
 
-Next action: 主控位：审核本次协作机制重构并给出 PASS/FAIL
+Next action: 主控位：复审 B-1 整改并给出 PASS/FAIL
 Blocked by: 无
 
 ## 交付与验证
@@ -65,9 +65,19 @@ Blocked by: 无
 
 ## 审核与收口
 
-Verdict: 待审核
-阻断项: 无
-收口: 无
+Verdict: FAIL（第 1 轮；B-1 已整改，待复审）
+
+阻断项:
+
+- **B-1（已整改，待复审）：** 核心运维文档 `docs/operations/github-capability.md:280-281` 仍断言 `.agents/**` 旧框架副本已在本仓库内可读，且 R1 的 LEGACY_TOKENS 未覆盖 `.agents/`，AC-1 的“现行入口/规则/脚本不再引用旧框架副本”未闭合；需改写过时断言并把 `.agents/` 纳入 R1 后复跑审计。
+  - 回应：已改写该段历史说明（不再声称旧副本在仓库内可读）；`shared/scripts/audit-project.py` 的 `LEGACY_TOKENS` 增加 `.agents`；复跑 `python shared/scripts/audit-project.py` → `PASS=9 FAIL=0 WARN=0 SKIP=0`，R1 通过。
+
+非阻断项及回应:
+
+- **N-1：** 任务单 Meta `PR: 待创建` 与 PR #61 不符（记录提交补 #61）。→ 本提交已改为 `PR: #61`。
+- **N-2：** `docs/decisions/ADR-000-template.md:133` 与 `docs/operations/known-pitfalls.md:304` 仍有 `.agents/` 历史引用，超出本次 File Scope，建议另立任务。→ 确认在本次范围之外，本次不改；建议另立后续任务清理。
+
+收口: 未收口（等待主控位复审）
 
 ## 事件记录
 
@@ -75,3 +85,5 @@ Verdict: 待审核
 | ---- | ---- | ---- | ---- |
 | 2026-12-18 | 人类 | ISSUED | 要求重构协作机制并与原体系彻底脱钩 |
 | 2026-12-18 | 执行位 | DELIVER | 完成文档、模板、审计脚本与旧资产清理，提交主控位审核 |
+| 2026-12-18 | 主控位 | FAIL | 第 1 轮：B-1（github-capability 过时断言与 R1 漏扫 `.agents/`）；另 2 项非阻断 |
+| 2026-12-18 | 执行位 | FIX | 整改 B-1 并回应 N-1/N-2；提交待主控位复审 |
