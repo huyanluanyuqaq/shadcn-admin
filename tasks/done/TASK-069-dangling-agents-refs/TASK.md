@@ -5,7 +5,7 @@
 ## Meta
 
 Task ID: TASK-069
-Status: REVIEW
+Status: DONE
 Owner: executor@office-raccoon
 Risk: normal
 Branch: docs/TASK-069-dangling-agents-refs
@@ -49,7 +49,7 @@ Updated: 2026-12-18
 
 ## 当前交接
 
-Next action: 主控位：审核 PR #62（纯文档改动，R1 判据未变）
+Next action: 主控位：核对记录提交（仅任务记录与目录移动）并合并 PR #62
 Blocked by: 无
 
 ## 交付与验证
@@ -58,7 +58,7 @@ Blocked by: 无
 
 - `docs/decisions/ADR-000-template.md`：「何时必须创建 ADR」去掉对 `.agents/rules/documentation.md` §5 的引用，该节判据自足
 - `docs/operations/known-pitfalls.md`：HD-1 裁决理由中的旧副本路径改为「已移除的旧公共规范副本」，保留历史事实、去掉悬空路径
-- `tasks/review/TASK-069-dangling-agents-refs/TASK.md`：任务单（本文件）
+- `tasks/done/TASK-069-dangling-agents-refs/TASK.md`：任务单（本文件；交付时位于 `tasks/review/`，收口时移入 `tasks/done/`）
 
 **验证证据：**
 
@@ -79,9 +79,14 @@ Blocked by: 无
 
 ## 审核与收口
 
-Verdict: 待审核
+Verdict: PASS（主控位经聊天送达「主控审核pass」）
+
+- AC 核验：AC-1 ~ AC-7 均以任务单「交付与验证」的证据与 PR #62 head `2949747`（run 50328242266，`audit` / `install-lint-build` / `traceability` / `smoke` 全 pass）为准；主控位未提出阻断项。
+- 非阻断项及回应：无。
+- 收口：记录提交完成（仅 `TASK.md` 状态/判决/事件与 `tasks/review/` → `tasks/done/` 移动）；PR #62 由主控位核对本提交只改任务记录、必需检查仍绿后以 `rebase-merge` 合并，合并事实由平台记录，不做合并后回写。
+
 阻断项: 无
-收口: 无
+收口: 记录提交已完成；合并待主控位执行（执行位不合并）
 
 ## 事件记录
 
@@ -90,3 +95,5 @@ Verdict: 待审核
 | 2026-12-18 | 主控位 | ISSUED | 发令清理 N-2 的两处 `.agents/` 悬空引用；范围限定两份文档 |
 | 2026-12-18 | 执行位 | ACTIVE | 建单：Status→ACTIVE、写 Owner、建分支 `docs/TASK-069-dangling-agents-refs` |
 | 2026-12-18 | 执行位 | DELIVER | 完成两处引用清理并本地验证；任务单转 REVIEW、移入 `tasks/review/`，PR #62 待主控位审核 |
+| 2026-12-18 | 主控位 | PASS | 审核通过（聊天送达「主控审核pass」），无阻断项 |
+| 2026-12-18 | 执行位 | DONE | 记录提交：Status→DONE、判决落盘、移入 `tasks/done/`；合并待主控位执行 |
