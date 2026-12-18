@@ -2,15 +2,14 @@
 """可追溯性检查：交付请求内的每个提交必须引用一个真实存在的 Task。
 
 规则来源：
-  - `.agents/rules/github.md` §3「每个提交的 footer 必须包含任务引用（如 `Refs: <task-id>`）」
-  - `docs/git-workflow.md` §2「footer 必须包含任务引用：`Refs: TASK-<NNN>`」
+  - `docs/agent-collaboration.md` §4.2 / `docs/git-workflow.md` §2「footer 必须包含任务引用：`Refs: TASK-<NNN>`」
 
 为什么需要它（TASK-056 审计 F-4a）：该规则此前只靠约定，实测合规率 240/323，
 最近 5 个提交中 4 个缺失。**没有判据的规则会自然退化。**
 
 设计约束：
   - 只检查 `base..HEAD`，**不追溯历史**（历史有 83 个缺 Refs 的提交；追溯会要求改写历史，
-    属 `.agents/rules/git.md` §6 的受保护操作）。
+    属 `docs/operations/agent-constraints.md` §2–§3 要求人类批准的高风险操作）。
   - 只依赖 python 标准库与 git，不联网、不读环境变量中的凭据。
   - 判据是「存在性」而非「格式完美」：接受 `Refs: TASK-052` 与 `Refs: TASK-052, TASK-053`。
 
@@ -34,7 +33,7 @@ ROOT = Path(__file__).resolve().parent.parent
 TASKS_DIR = ROOT / "tasks"
 STATE_DIRS = ("backlog", "active", "review", "done")
 
-# 一个提交内可出现多个任务（例如按 D13-C 并入上一任务的归档回写）
+# 一个提交内可出现多个任务（例如修复提交同时引用关联任务）
 REFS_RE = re.compile(r"Refs:\s*((?:TASK-\d{3}(?:\s*,\s*)?)+)", re.IGNORECASE)
 TASK_ID_RE = re.compile(r"TASK-(\d{3})", re.IGNORECASE)
 

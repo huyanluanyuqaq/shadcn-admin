@@ -122,9 +122,12 @@ Licensed under the [MIT License](https://choosealicense.com/licenses/mit/)
 
 ## Agent Collaboration
 
-This repository has been extended into a self-hosted subscription management system and adopts a dual-agent collaboration framework:
+This fork is maintained with a two-seat collaboration protocol (one controller agent + one executor agent):
 
-- **Agent entry:** [`AGENTS.md`](AGENTS.md) — project rules and tech stack
-- **Framework:** [`.agents/`](.agents/) — roles, rules, protocols and workflows (versioned with this repo since TASK-039)
-- **Tasks & handoffs:** [`tasks/`](tasks/) — task definitions, handoffs and review records
-- **Docs:** [`docs/`](docs/) — architecture, operations and platform capability records
+- **Operating manual:** [`docs/agent-collaboration.md`](docs/agent-collaboration.md) — roles, task card, PR flow, review verdict and exceptions
+- **Agent entry:** [`AGENTS.md`](AGENTS.md) — project rules, stack, commands and local constraints
+- **Task template:** [`docs/task-template.md`](docs/task-template.md)
+- **Engineering constraints:** [`docs/operations/agent-constraints.md`](docs/operations/agent-constraints.md) — self-contained security, testing and high-risk rules
+- **Local audit:** [`shared/scripts/audit-project.py`](shared/scripts/audit-project.py) — repository-only checks (R1–R9)
+- **Tasks:** [`tasks/`](tasks/) — one `TASK.md` per task; older handoffs remain as archived history
+- **Docs:** [`docs/`](docs/) — architecture, operations, decisions and platform capability records
