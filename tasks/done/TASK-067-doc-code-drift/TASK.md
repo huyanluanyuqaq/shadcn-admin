@@ -10,7 +10,7 @@
 Task ID: TASK-067
 Title: 文档与代码漂移审计（2026-12-18）
 Workflow: docs
-Status: REVIEW
+Status: DONE
 Priority: P3
 Level: S
 Owner: ""
@@ -51,7 +51,7 @@ Requires Human Approval: false
 
 - [x] AC-1: F-1~F-5 全部修正，且修正后与代码/schema 一致
 - [x] AC-2: `prettier --check` 通过；`audit-project.py` FAIL=0；`check-traceability.py` PASS
-- [ ] AC-3: PR 合并（本 PR 内完成）
+- [x] AC-3: PR [#59](https://github.com/huyanluanyuqaq/shadcn-admin/pull/59) 已以 rebase-merge 合入 `main`（`2ee86a0`）
 
 ## Changed Files
 
@@ -74,6 +74,18 @@ PASS=9 FAIL=0 WARN=5 SKIP=0
 $ python scripts/check-traceability.py --base origin/main
 [traceability] PASS
 ```
+
+## Merge Record
+
+| 要素 | 值 |
+|------|-----|
+| PR | [#59](https://github.com/huyanluanyuqaq/shadcn-admin/pull/59) |
+| 合并策略 | rebase-merge（`AGENTS.md` §14.2 默认） |
+| 提交数 | 1（rebase 后 `2ee86a0`） |
+| merged_at | `2026-12-18T03:16:23Z` |
+| merge_commit_sha | `2ee86a0eccc383fabe2a968918d440acce8e5c8a`（40 位） |
+| 合并后 CI run | PR 侧 run（head `eb43d2a3`）：`audit` / `traceability` / `install-lint-build` / `smoke` 全 success |
+| 审查记录 | 无独立审查记录（会话内自查） |
 
 ## Known Issues
 
