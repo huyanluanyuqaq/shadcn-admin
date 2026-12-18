@@ -50,10 +50,8 @@ jobs:
         run: pnpm build:shared
 
       # 后端（server/）此前从不被 CI 编译：根 tsc -b 的 references 只含
-      # tsconfig.app.json / tsconfig.node.json，不含 server/；唯一编译后端的是
-      # Dockerfile 的 `pnpm --filter server build`，而 docker.yml 自 2026-10-14 起
-      # 已改为 tag-only —— 只有打 tag 时才跑。于是「CI 全绿但后端根本编译不过」
-      # 成为一个盲区（TASK-042）。
+      # tsconfig.app.json / tsconfig.node.json，不含 server/。CI 必须单独覆盖它，
+      # 否则「CI 全绿但后端根本编译不过」会成为盲区（TASK-042）。
       # 放此处的理由：① 该脚本自带 @repo/shared build，依赖上一步已产出的 dist；
       # ② fail-fast，排在昂贵的 lint / test / build 之前。
       - name: Typecheck server
@@ -77,11 +75,9 @@ jobs:
       - name: Build the project
         run: pnpm build
 
-  # 项目级框架合规审计（shared/scripts/audit-project.py，A1~A9）：
-  # A1 框架资产在位 / A2 版本一致 / A3 无迁移前遗留 / A4 任务状态与目录一致 /
-  # A5 任务编号唯一无断档 / A6 无明文密钥 / A7 无占位符残留 /
-  # A8 工作流声明 on 与 permissions / A9 PR 模板必需字段。
-  # 只读、无网络、只用标准库。
+  # 本地仓库审计（shared/scripts/audit-project.py，R1~R9）：
+  # 自包含与旧框架引用、任务状态/编号、密钥与占位符、工作流声明、PR 模板字段、
+  # 必需检查声明与核心文档链接。只读、无网络、只用标准库。
   audit:
     name: audit
     runs-on: ubuntu-latest
@@ -98,12 +94,10 @@ jobs:
   # 可追溯性：交付请求内的每个提交必须引用一个**真实存在**的任务（TASK-056 / 审计 F-4a）。
   #
   # 为什么只对 PR 生效：`main` 上已有 83 个缺 `Refs` 的历史提交，追溯它们等于要求改写
-  # 已推送历史，属 `.agents/rules/git.md` §6 的受保护操作。判据因此固定为 `base..HEAD`。
+  # 已推送历史，属 `docs/operations/agent-constraints.md` §2–§3 的高风险操作。判据因此固定为 `base..HEAD`。
   #
-  # ★ 本作业**尚未**成为门禁：分支保护的必需检查仍只有 install-lint-build 与 audit。
-  #   启用顺序不可颠倒 —— 作业必须先存在于默认分支，再加进必需检查；
-  #   否则所有 PR 会永久等待一个不存在的作业，而 `enforce_admins=true` 没有绕过通道。
-  #   当前状态以 `docs/operations/github-capability.md` §3 的实测值为准。
+  # ★ 本作业已成为必需检查（2026-11-02 起，见 AGENTS.md §14.1）；新增作业仍须先落地默认分支
+  #   并稳定上报，再加入必需检查，否则所有 PR 会等待一个不存在的作业。
   traceability:
     name: traceability
     if: github.event_name == 'pull_request'

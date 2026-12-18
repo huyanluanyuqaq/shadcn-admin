@@ -1,14 +1,11 @@
 # AGENTS.md — shadcn-admin
 
-> 本项目级 Agent 入口协议。
+> 项目级 Agent 入口协议。**协作操作只看 [`docs/agent-collaboration.md`](docs/agent-collaboration.md)**，任务单模板见 [`docs/task-template.md`](docs/task-template.md)；本文件不复述流程。
 > **两种工作模式：**
-> - **Workspace 模式**（项目位于 Workspace 的 `projects/` 下）：本文件 + Workspace `AGENTS.md` + Task 规则共同生效。
-> - **Standalone 模式**（项目被单独 clone，无 Workspace）：本文件 + Task 规则生效，见 §12。
+> - **Workspace 模式**（项目位于 Workspace 的 `projects/` 下）：本文件 + Workspace `AGENTS.md` + 任务单规则共同生效。
+> - **Standalone 模式**（项目被单独 clone，无 Workspace）：本文件 + 任务单规则生效，见 §12。
 >
-> **框架基线（v2.0.0，2026-11-04）：** 公共 Agent 规范已入仓 —— `.agent-framework/` 存放 7 篇规范
-> （collaboration / git / github / quality / rule-precedence / permissions / change-safety），
-> 源为中央规范仓 `huyanluanyuqaq/agent-framework`，由 `shared/scripts/sync-framework.py` 同步，
-> 独立 clone 后完整可用（见 §4 / §12）。
+> **规则自包含：** 本仓库的协作、工程与安全规则全部位于仓库内：本文件、`docs/agent-collaboration.md`、`docs/task-template.md`、`docs/git-workflow.md` 与 `docs/operations/agent-constraints.md`。不依赖 Workspace、中央规范仓或外部同步。
 
 ---
 
@@ -74,12 +71,11 @@ Upstream: satnaing/shadcn-admin（本仓库为其 fork，接入时尚无自定�
 ```
 shadcn-admin/
 ├── AGENTS.md              ← 本文件
-├── README.md              ← 上游原文 + 末尾「Agent 协作」章节（TASK-039 追加；其中 Auth/Clerk/Sponsor 等主体表述描述上游状态，本仓库已移除 Clerk，见 §13.3）
-├── .agent-framework/        ← 公共 Agent 规范只读副本（7 篇，由中央仓同步，勿在本项目内直接改）
-├── shared/scripts/          ← audit-project.py（项目级框架合规审计）
-├── docs/                  ← 协调层（新增）
-│   ├── requirements/  architecture/  technical/  decisions/  operations/
-├── tasks/                 ← 协调层（新增）：backlog/ active/ review/ done/
+├── README.md              ← 上游原文 + 末尾「Agent Collaboration」入口（其中 Auth/Clerk/Sponsor 等主体表述描述上游状态，本仓库已移除 Clerk，见 §13.3）
+├── shared/scripts/        ← audit-project.py（本地仓库自检脚本，不依赖外部工具）
+├── docs/                  ← 协作层：agent-collaboration.md / task-template.md / git-workflow.md + 架构/技术/决策/运维文档
+├── scripts/               ← 任务可追溯性检查与仓库脚本
+├── tasks/                 ← 任务单：backlog/ active/ review/ done/
 ├── src/
 │   ├── assets/  config/  context/  hooks/  lib/  stores/  styles/
 │   ├── components/
@@ -108,9 +104,10 @@ shadcn-admin/
 │   ├── drizzle/            # 迁移 SQL + meta 快照
 │   ├── scripts/            # smoke.ts 端到端冒烟（189 项）
 │   └── package.json
-├── shared/                 ← 双语义：① pnpm 包 @repo/shared（src/ 前后端共享类型与 zod schema）
-│   ├── src/                 ② 【TASK-039】框架脚本与共享资源（scripts/ tools/ knowledge/，逐字复制自模板仓库）
-│   ├── scripts/  tools/  knowledge/
+├── shared/                 ← pnpm 包 @repo/shared（src/：前后端共享类型与 zod schema；dist/ 为编译产物）
+│   ├── src/
+│   ├── dist/
+│   └── package.json
 ├── Dockerfile              ← 【新增】单容器构建（TASK-005）
 ├── docker-compose.yml      ← 【新增】单容器 + SQLite 数据卷（TASK-005）
 ├── netlify.toml            ← 上游遗留静态部署配置（已被 docker compose 取代，保留未删）
@@ -238,96 +235,68 @@ docker compose up -d --build
 ```
 
 **部署约束：** 目标形态为**单容器 + SQLite 数据卷**的 `docker compose` 部署；
-生产部署需人类批准（见 `.agent-framework/change-safety.md`）。
+生产部署须按 `docs/operations/agent-constraints.md` 取得人类批准。
 
 ---
 
 ## 9. Documentation Locations
 
 | 文档类型 | 位置 |
-|----------|------|
-| 需求文档 | `docs/requirements/` |
-| **架构文档（后端与容器化方案）** | `docs/architecture/overview.md` |
-| 技术文档 | `docs/technical/` |
-| 架构决策记录 | `docs/decisions/` |
+| -------- | ---- |
+| 需求 / 架构 / 技术 / 决策 | `docs/requirements/`、`docs/architecture/`、`docs/technical/`、`docs/decisions/` |
 | 运维文档 | `docs/operations/`（含 `agent-constraints.md`、`github-capability.md`、`negative-assertion-review.md`） |
-| **协作体系审计（时点性事实记录）** | `docs/operations/collaboration-audit.md`（TASK-056，含发现清单与复现命令） |
-| **协作效率度量口径** | `docs/operations/collaboration-metrics.md`（TASK-056，仅定义与采集方法） |
-| **协作场景验证清单** | `docs/operations/collaboration-scenarios.md`（TASK-056，A~G 场景与结论等级） |
-| **Agent 协作流程** | `docs/agent-collaboration.md` |
+| **Agent 协作规程（唯一操作手册）** | `docs/agent-collaboration.md` |
+| **任务单模板** | `docs/task-template.md` |
 | **Git 工作流** | `docs/git-workflow.md` |
-| **GitHub 平台能力记录** | `docs/operations/github-capability.md` |
-| **公共 Agent 规范（7 篇）** | `.agent-framework/`（只读副本，由中央仓同步） |
-| **中央规范仓（源）** | `huyanluanyuqaq/agent-framework` |
+| **GitHub 平台能力与门禁记录** | `docs/operations/github-capability.md` |
 | 任务 | `tasks/` |
 
-**按需读取的公共规范：**
+**按需读取的规则入口：**
 
-| 场景 | 读哪篇 |
-|------|--------|
-| 写代码 / 测试 / 文档 / 安全 | `.agent-framework/quality.md` |
-| 分支、提交、合并、冲突、回滚 | `.agent-framework/git.md` |
-| PR、检查、平台配置 | `.agent-framework/github.md` |
-| 角色职责、任务分级 S/M/L、拆分、交接 | `.agent-framework/collaboration.md` |
-| 权限边界、职责分离 | `.agent-framework/permissions.md` |
-| 规则冲突裁决 | `.agent-framework/rule-precedence.md` |
-| 删除 / 迁移 / 生产变更 | `.agent-framework/change-safety.md` |
+| 场景 | 读什么 |
+| ---- | ------ |
+| 协作流程、角色、任务单、审核与验收 | `docs/agent-collaboration.md` |
+| 新建任务 | `docs/task-template.md` |
+| 分支、提交、合并、冲突、回滚 | `docs/git-workflow.md` |
+| 安全、测试、高风险与职责边界 | `docs/operations/agent-constraints.md` |
+| 平台门禁事实与漂移复核 | `docs/operations/github-capability.md` |
+| 文档过时断言复核 | `docs/operations/negative-assertion-review.md` |
 
-以上 7 篇自 TASK-039 起已随仓库版本化，Workspace 与 Standalone 两种模式下均直接可读。
+全部规则自包含在仓库内，从外部规范仓同步的机制已移除；历史快照只作档案，不作为规则依据。
 
 ---
 
 ## 10. Project-specific Rules
 
-- [补充] **Adoption 铁律**：本项目为「就地接入」的既有仓库。协调层（`AGENTS.md`/`docs/`/`tasks/`）为新增；
-  在架构方案获得人类确认前，**不得改动代码层**（`src/`、`package.json`、`vite.config.ts` 等）。
 - [补充] 包管理器固定为 **pnpm**；新增依赖一律 `pnpm add`，不得生成 `package-lock.json` 或 `yarn.lock`。
 - [补充] `src/routeTree.gen.ts` 与 `src/components/ui/` 为生成/托管文件，禁止手工编辑。
-- [补充] 数据层已接后端（TASK-003 起）：前端经 TanStack Query 调用真实 API；
-  `@faker-js/faker` 与 `features/*/data/data.ts` **均已移除**（复核命令见
-  `docs/operations/negative-assertion-review.md`）。新增领域模块时数据源**必须是真实 API**，
-  不得重新引入 mock 数据。
-- [补充] **公共规范只读（v2.0.0）**：`.agent-framework/` 是中央规范仓的只读副本，**不得在本项目内直接修改**；项目级规则覆盖一律通过本文件 §10 的 [覆盖] / [补充] / [增强] 标记表达（优先级见 `.agent-framework/rule-precedence.md`）。规范演进在中央仓进行，通过 `shared/scripts/sync-framework.py` 同步到本项目并走交付请求。规范版本由 `framework-version.json` 记录，`shared/scripts/audit-project.py` 的 A1/A2/A3 门禁校验其在位性与版本一致性。
-- [增强] 涉及认证（Clerk → JWT 迁移）、密钥、数据库迁移的变更，必须经 **Security 角色**审查后方可合入。
+- [补充] 数据层已接后端（TASK-003 起）：前端经 TanStack Query 调用真实 API；`@faker-js/faker` 与 `features/*/data/data.ts` 均已移除。新增领域模块的数据源必须是真实 API，不得重新引入 mock 数据。
+- [补充] 协作唯一操作手册是 `docs/agent-collaboration.md`，任务单使用 `docs/task-template.md`；其他文档不得另立流程约束。
+- [补充] 安全、测试与高风险底线以 `docs/operations/agent-constraints.md` 为准；任何文档或任务单不得削弱。
+- [补充] 任务在**同一个 PR 内收口**：PASS 后执行位把任务单改为 `DONE` 并移入 `tasks/done/`，主控位核对记录提交后合并；不做合并后回写，不把合并 SHA 或合并后 CI run id 写回任务单。
+- [增强] 涉及认证、密钥、数据库迁移、生产部署、CI 门禁、受保护规则的变更，必须取得**人类显式批准**；主控位只能发起审批，不能批准。
 
 ---
 
-## 11. Rule Composition（规则组合）
+## 11. Rule Composition
 
-```
-Workspace 规则（通用默认）
-        │ 可被本项目覆盖（非受保护部分）
-        ▼
-Project 规则（本文件 §10）
-        │ 可被 Task 覆盖
-        ▼
-Task 规则（TASK.md 的 Task Rules 节）
-        │
-        ▼
-受保护规则始终生效，不可被以上任何一层削弱
-```
+1. 安全与高风险底线（`docs/operations/agent-constraints.md` §1–§5）始终优先，任何层级不得削弱。
+2. 本项目协作与交付：本文件 §10 + [`docs/agent-collaboration.md`](docs/agent-collaboration.md) + [`docs/git-workflow.md`](docs/git-workflow.md)。
+3. 任务单可以补充任务特有约束（写入 `TASK.md` 的任务契约），但不得降低以上规则。
 
 ---
 
 ## 12. Standalone Mode（独立运行）
 
-本项目被单独 `git clone` 后，**没有 Workspace**。自 **v2.0.0（2026-11-04）** 起，公共 Agent 规范
-已随仓库版本化，Standalone 与 Workspace 两种模式下的规范供给**完全相同**。
+本项目自包含，不依赖 Workspace 或任何外部规范仓。单独 `git clone` 后，全部规则与命令均在仓库内可读。
 
-**两种模式下均有效：** 本文件（项目规则）、`.agent-framework/`（7 篇公共规范）、
-`tasks/` 中的任务与交接记录、`docs/` 中的全部文档。
-
-**Workspace 模式额外生效：** Workspace 根 `AGENTS.md`（多项目 Discovery 与跨项目要求）。
-
-**要点摘要：** `docs/operations/agent-constraints.md` 是受保护规则的摘要；与 `.agent-framework/quality.md`
-等原文不一致时**以原文为准**，摘要不得作为削弱受保护规则的依据。
+**生效文件：** 本文件（项目规则）、`docs/agent-collaboration.md`、`docs/task-template.md`、`docs/git-workflow.md`、`docs/operations/agent-constraints.md`、`tasks/` 和 `docs/`。若存在 Workspace 根 `AGENTS.md`，其多项目约定额外生效，但不得降低本仓库规则。
 
 **最小工作流：**
 
-```
-读本文件 → 按需读 .agent-framework/ 的对应规范
-        → 读任务文件 → 按 §3 技术栈与 §5-§8 命令实施
-        → 遵守 §10 项目规则 → 按任务级别写交接记录
+```text
+读本文件 → 读 docs/agent-collaboration.md → 建/读任务单
+→ 按 §3 技术栈与 §5–§8 命令实施 → 遵守 §10 与门禁 → 主控位审核并合并
 ```
 
 ---
@@ -389,42 +358,26 @@ Task 规则（TASK.md 的 Task Rules 节）
 
 ## 14. GitHub Collaboration（GitHub 协作）
 
-> **本仓库启用 GitHub 协作规则。** 本节的声明是**本项目的权威口径**，
-> 与 `docs/operations/github-capability.md`、`docs/agent-collaboration.md` 必须保持一致。
+> 协作流程以 [`docs/agent-collaboration.md`](docs/agent-collaboration.md) 为准；本节只保留本项目的平台门禁与发布口径。
+> 平台事实可能漂移，引用前按 [`docs/operations/github-capability.md`](docs/operations/github-capability.md) §8 复核。
 
-### 14.1 必需检查（分支保护应选定这些作业名）
+### 14.1 必需检查（分支保护选定这些作业名）
 
 | 检查名 | 来源工作流 | 类别 | 是否必需 |
 | --- | --- | --- | --- |
 | `install-lint-build` | `.github/workflows/ci.yml` | 静态 / 格式 / 测试 / 构建 | 是 |
-| `audit` | `.github/workflows/ci.yml` | 仓库级框架一致性审计 | 是 |
-| `traceability` | `.github/workflows/ci.yml` | 交付可追溯性：PR 内每个提交必须引用真实存在的任务 | 是（2026-11-02 起） |
+| `audit` | `.github/workflows/ci.yml` | 本地仓库一致性审计（R1–R9） | 是 |
+| `traceability` | `.github/workflows/ci.yml` | 交付可追溯性：PR 内每个提交必须引用真实存在的任务 | 是 |
 
-作业名**必须与工作流文件中的名称完全一致**，否则必需检查会永远处于「待处理」状态。
-`shared/scripts/audit-project.py` 会在 CI 中校验本节与工作流实际作业名是否一致。
+- 作业名必须与工作流文件完全一致，否则必需检查会一直处于待处理状态；`shared/scripts/audit-project.py` 的 R8 会校验本表。
+- 2026-11-02 记录：分支保护 `contexts` 为上述 3 项，`required_approving_review_count = 0`、`strict = false`、`enforce_admins = true`。逐字段实测见 `docs/operations/github-capability.md` §2 / §3。
+- 新增必需检查的顺序不可颠倒：先在默认分支落地作业并确认稳定上报，再加入必需检查；否则所有 PR 会等待一个不存在的作业。
 
-> ✅ **`traceability` 已于 2026-11-02 由主控位加入必需检查。**
-> 判据是 `gh api repos/huyanluanyuqaq/shadcn-admin/branches/main/protection/required_status_checks`
-> 的当前实测值：`contexts` = `["audit", "install-lint-build", "traceability"]`（三项齐全），
-> `strict = false`、`enforce_admins.enabled = true`、`required_approving_review_count = 0`。
-> 改动前后的原始输出见 `tasks/done/TASK-056-collaboration-upgrade/handoffs/HANDOFF-002-implementer-to-coordinator.md`；
-> 逐字段终态见 `docs/operations/github-capability.md` §2 / §3。
->
-> **启用顺序不可颠倒（历史说明，保留）：** 该作业是**先随 TASK-056 合并进入 `main`、之后才加入必需检查**的。
-> 若顺序颠倒（作业尚不在默认分支就加入必需检查），所有 PR 会永久等待一个不存在的作业，
-> 而 `enforce_admins=true` 没有绕过通道。后续新增任何检查作业仍须遵守该顺序：
-> **先在默认分支落地作业并确认它确实上报状态，再加入必需检查。**
+### 14.2 合并与收口
 
-### 14.2 合并策略
-
-- **默认合并策略：`rebase-merge`**（保持 `main` 线性 + 保留可追溯的提交粒度）。
-- 本条**覆盖**上层通用 Git 规范中「优先 squash」的默认值，理由见 `docs/git-workflow.md` §4。
-- 合并后删除工作分支，并回写 `tasks/**/TASK.md` 的 `Merge Record`。
-  **★ 回写路径（v2.0.0 起）：** 回写在**同一个交付请求内**完成（合并前把状态改为 `DONE`），
-  **不再**延后到下一个任务。原 D13-C「下一个任务回填」机制已废弃 —— 它导致任务长期滞留
-  `review/` 并产生跨任务债务（TASK-055/057/058/059 四轮欠账）。
-  历史档案中的相关记录**不回溯修改**。
-  规范来源：`.agent-framework/github.md` §5（`.agent-framework/**` 已在本仓库内，独立 clone 后同样可读）。
+- **默认合并策略：`rebase-merge`**（保持 `main` 线性，并保留提交粒度），理由见 `docs/git-workflow.md` §4。
+- 审核 `PASS` 后，执行位在**同一个 PR** 内做最后一次记录提交（`Status: DONE` 并移入 `tasks/done/`）；主控位核对最后提交只改任务记录、必需检查仍绿后合并并删除工作分支。
+- **不做合并后回写**：不补 Merge Record，不向任务单写入合并 SHA 或合并后 CI run id，不再用下一个任务承接回写。PR 页面保存合并事实，任务单保存 PR 号、判决和验收时已知结果；历史档案中的旧记录不回溯修改。
 
 ### 14.3 构建与发布（重要）
 
@@ -444,43 +397,22 @@ Task 规则（TASK.md 的 Task Rules 节）
 > 本段与 `docs/operations/docker-release.md` §1/§3 必须一致；**两处不一致时以实现为准**。
 > 实测：`gh run list --workflow=docker.yml --limit 5` 可见 `event=push`、`headBranch=main` 的成功运行。
 
-### 14.4 平台门禁现状（务必如实理解）
+### 14.4 平台门禁现状与边界
 
-> **自 2026-10-14 起，本仓库已配置经典分支保护**（作用于 `main`）：
-> 要求合并前必须经过 PR、必需检查 `install-lint-build` + `audit` + `traceability`（三项，2026-11-02 实测）、必需批准数 **0**、
-> **不允许绕过**（对管理员与所有者同样生效）、禁强制推送、禁删除分支。
-> 逐字段终态与实测证据见 `docs/operations/github-capability.md` §2 / §4。
+- 按 2026-10-14 起的分支保护记录：`main` 必须经 PR 合并，必需检查为 `install-lint-build`、`audit`、`traceability`，必需批准数为 **0**，不允许绕过，禁止强推和删除分支。逐字段实测与新鲜度声明见 `docs/operations/github-capability.md` §2 / §4 / §8。
+- **平台强制：** 禁止直推 `main`、合并前必需检查通过（已实测：所有者直推被 `GH006` 拒绝；红灯 PR 合并被 HTTP 405 拒绝）。
+- **非平台强制：** 实现者 ≠ 批准者（单一平台身份、批准数 0）、`rebase-merge` 策略（`required_linear_history` 未启用）。前者靠主控位与执行位的独立会话及任务单记录保证，后者靠约定和执行动作保证；不得声称平台已强制。
+- **平台事实不在版本历史内**，跨会话引用前按 `docs/operations/github-capability.md` §8 重新实测。若 `ci.yml` 被破坏导致必需检查永不上报，会同时阻断合并与直推（自锁），只能由仓库所有者从网页端修复平台规则。
 
-因此：
+### 14.5 交付请求模板与自动检查
 
-- 「禁止直推 `main`」「合并前必须通过必需检查」**已由平台强制** ——
-  已实测：以**所有者身份**直推被 `GH006` 拒绝；红灯 PR 的合并被服务端以 **HTTP 405** 拒绝；
-- 「实现者 ≠ 批准者」在单一平台身份下**仍无平台强制**（必需批准数固定为 0，平台不提供第二人批准）——
-  靠换会话审查 + `Known Issues` 披露；
-- 「合并策略为 `rebase-merge`」**仍无平台强制**（`required_linear_history` 未启用，见能力记录 §2 / §5）。
-
-**禁止**把「计划配置」写成「已配置」，**禁止**声称平台已强制某项实际未被强制的约定。
-**反向的失真同样禁止** —— 已生效的配置不得继续被描述为「未配置」。
-
-> ⚠️ **平台配置不在版本历史内**，可能在版本控制之外被改动。
-> 跨会话引用本节前，须按 `docs/operations/github-capability.md` §8 的复核命令重新实测。
->
-> ⚠️ **自锁风险（本配置下已真实具备）**：门禁的有效性依赖 `ci.yml` **自身可运行**。
-> 若某次改动破坏 `ci.yml`（YAML 非法 → 检查永不上报），则**合并与直推会被同时阻断**，
-> 唯一逃生是所有者从网页端修改或停用该规则。详见 `docs/operations/github-capability.md` §8 末。
-
-### 14.5 交付请求模板与审计脚本
-
-- 交付请求模板：`.github/PULL_REQUEST_TEMPLATE.md`（字段来源见 `docs/agent-collaboration.md` §5，**不得双写**）。
-- 仓库级框架审计：`shared/scripts/audit-project.py`（只读、无网络、可在本地直接运行）。
-- **可追溯性检查**：`scripts/check-traceability.py`（TASK-056；只读、无网络）
-  —— 校验 PR 内每个提交的 `Refs: TASK-NNN` 且该任务真实存在，判据区间为 `base..HEAD`，**不追溯历史**。
+- 交付请求模板：`.github/PULL_REQUEST_TEMPLATE.md`，是任务单的摘要投影；模板中的固定字段供审计 R7 校验，事实以 `TASK.md` 为准。
+- 本地仓库审计：`shared/scripts/audit-project.py`（只读、无网络，检查 R1–R9；不依赖外部规范仓）。
+- 可追溯性检查：`scripts/check-traceability.py` 校验 PR 内每个提交含 `Refs: TASK-NNN` 且任务真实存在；只查 `base..HEAD`，不追溯历史。
 - 依赖更新：`.github/dependabot.yml`（npm / github-actions / docker）。
-- **不设** `.github/CODEOWNERS`：单一平台身份且必需批准数为 0 时它**不具备强制力**——
-  它只自动请求审查者，不创建独立身份、不启用审批、不阻止合并。
-- **Issue 通道：已关闭**（TASK-056）。任务台账一律是 `tasks/**/TASK.md`，平台上不存在第二套状态来源。
-- 「刻意不采用」项（CODEOWNERS / Merge Queue / 会话解决 / `strict`）的逐项理由见
-  `docs/operations/github-capability.md` §9 —— **不得把「未采用」读成「欠账」**。
+- **不设** `.github/CODEOWNERS`：单一平台身份且必需批准数为 0 时不具强制力。
+- **Issues 已关闭**：任务台账一律是 `tasks/**/TASK.md`，平台上不存在第二套状态来源。
+- 「刻意不采用」项（CODEOWNERS / Merge Queue / 会话解决 / `strict`）的理由见 `docs/operations/github-capability.md` §9，不得把「未采用」读成「欠账」。
 
 ### 14.6 上游遗留资产（保留但**不适用**本仓库）
 
@@ -500,8 +432,8 @@ Task 规则（TASK.md 的 Task Rules 节）
 **该文件当前无任何无人值守自动运行**；恢复上游行为须走交付请求。
 
 > **下列条目属于受保护约定，本文件不得削弱：**
-> ① 禁止直接推送 `main`；② 由实现者批准自己提交的交付物；③ 伪造或绕过检查；
-> ④ 未经授权合并、发布或执行破坏性操作。
+> ① 禁止直接推送 `main`；② 禁止实现者批准自己提交的交付物；③ 禁止伪造或绕过检查；
+> ④ 未经授权不得合并、发布或执行破坏性操作；⑤ 高风险操作必须取得人类批准。
 
 ---
 

@@ -5,6 +5,8 @@
 >
 > **来源：** TASK-032（`tasks/review/TASK-032-fix-stale-assertions/`，2026-10-15 首次全量复核）。
 > **权威口径：** `AGENTS.md` §13 / §14 与本文清单不一致时，以**代码实测**为准，并同步修正本清单。
+> 2026-12-18 协作机制重构后，涉及旧协作流程的行已调整；现行流程只以
+> [`../agent-collaboration.md`](../agent-collaboration.md) 与 `AGENTS.md` §10 为准。
 
 ---
 
@@ -40,35 +42,35 @@
 | C1 | `AGENTS.md` §3 表 / §13.2 | 后端/数据库/认证/容器化四行均为「已建设」；数据持久化（刷新不丢） | `ls server/src/index.ts server/drizzle/*.sql Dockerfile docker-compose.yml` | 执行位 | 2026-10-15 |
 | C2 | `AGENTS.md` §3 表 | 依赖版本（TS ~6.0 / React 19.2 / Vite 8 / Router 1.168 / Query 5.99 / axios 1.15 / Table 8.21 / Recharts 3.8 / rhf 7 / zod 4 / zustand 5 / Tailwind 4.2） | `grep -E '"(typescript\|react\|vite\|@tanstack/react-router\|@tanstack/react-query\|axios\|@tanstack/react-table\|recharts\|react-hook-form\|zod\|zustand\|tailwindcss)"' package.json` | 执行位 | 2026-10-15 |
 | C3 | `AGENTS.md` §3 表 | `src/components/ui/` 有 30 个组件 | `ls src/components/ui/ \| wc -l` | 执行位 | 2026-10-15 |
-| C4 | `AGENTS.md` §4 树 | `README.md` 主体为上游原文，仅末尾追加「Agent 协作」章节（TASK-039） | `git log --oneline --diff-filter=M -- README.md`（应仅见 TASK-039 一次追加）+ `tail -n 10 README.md`（应见协作章节） | 执行位 | 2026-10-15 |
+| C4 | `AGENTS.md` §4 树 | `README.md` 主体为上游原文，末尾保留「Agent Collaboration」入口 | `tail -n 20 README.md`（应见该入口）；`head -n 5 README.md`（应仍为上游 README） | 执行位 | 2026-12-18 |
 | C5 | `AGENTS.md` §4 树 | `netlify.toml` 为上游遗留、已被 docker compose 取代 | `ls netlify.toml docker-compose.yml` | 执行位 | 2026-10-15 |
 | C6 | `AGENTS.md` §4 / §10 | `data/` 仅存于 customers / notifications / subscriptions 且**不含 mock 数据**（仅 `schema.ts` + 其测试）；`@faker-js/faker` 与 `data.ts` 零残留 | `ls src/features/*/data/`；`grep -rn faker package.json server/package.json shared/package.json`；`grep -rln faker src/`（后两者空 = 成立） | 执行位 | 2026-10-15 |
 | C7 | `AGENTS.md` §6 | 测试范例指向 `features/customers/`（原 `features/users/` 已不存在） | `ls src/features/customers/components/*.test.tsx` | 执行位 | 2026-10-15 |
 | C8 | `AGENTS.md` §9 表 | `docs/operations/` 含 `agent-constraints.md` / `github-capability.md` / `negative-assertion-review.md`；`agent-collaboration.md` / `git-workflow.md` 存在 | `ls docs/operations/*.md docs/agent-collaboration.md docs/git-workflow.md` | 执行位 | 2026-10-15 |
-| C9 | `AGENTS.md` §4 / §12 | `.agent-framework/` 7 篇规范与中央规范仓 `.agents/` 逐字一致 | `ls .agent-framework`（7 篇均在）+ `python shared/scripts/audit-project.py`（A10：PASS = 逐字一致；中央仓不可达时 A10 输出 WARN 而非 FAIL） | 执行位 | 2026-11-05 |
+| C9 | `AGENTS.md` §10–§12 / `docs/agent-collaboration.md` | 规则自包含：现行入口、规则与脚本不引用旧框架副本或中央规范仓 | `python shared/scripts/audit-project.py`（R1 PASS，检查全部现行入口/规则/脚本） | 执行位 | 2026-12-18 |
 | C10 | `AGENTS.md` §13.1 | `projects/business-manager` 为 Tailwind 3.4 | `grep '"tailwindcss"' ../business-manager/src/client/package.json` | architect | 2026-10-15 |
 | C11 | `AGENTS.md` §13.6 | better-sqlite3 限定 `^12.4.1`（v13 起无预编译） | `grep better-sqlite3 server/package.json` | 执行位 | 2026-10-15 |
-| C12 | `AGENTS.md` §14.1 | 必需检查表与工作流作业名一致 | `python shared/scripts/audit-project.py`（A11：PASS = 一致；声明表被删时 A11 报 FAIL 而非放行） | 执行位 | 2026-11-05 |
+| C12 | `AGENTS.md` §14.1 | 必需检查表与工作流作业名一致 | `python shared/scripts/audit-project.py`（R8：PASS = 一致；声明表被删时 R8 报 FAIL 而非放行） | 执行位 | 2026-12-18 |
 | C13 | `AGENTS.md` §14.5 | 不设 `.github/CODEOWNERS` | `ls .github/CODEOWNERS 2>/dev/null`（有输出即为失真） | 执行位 | 2026-10-15 |
 | C14 | `AGENTS.md` §14.6 | `stale.yml` 已处置：无 schedule 触发器、PR 侧 `-1` 禁用、最小权限、**无任何无人值守自动运行** | `grep -A2 '^on:' .github/workflows/stale.yml`（应仅见 `workflow_dispatch`）+ `grep "days-before-pr-stale" .github/workflows/stale.yml`（应为 -1） | 执行位 | 2026-10-15 |
 | C15 | `AGENTS.md` §14.6 | 上游遗留资产存在：`.github/ISSUE_TEMPLATE/`、`.github/CODE_OF_CONDUCT.md`、`.github/FUNDING.yml`、根 `netlify.toml`；`.github/CODEOWNERS` 不存在 | `ls .github/ISSUE_TEMPLATE .github/CODE_OF_CONDUCT.md .github/FUNDING.yml netlify.toml` + `ls .github/CODEOWNERS 2>&1`（后者应不存在） | 执行位 | 2026-10-15 |
-| C16 | `AGENTS.md` §4 树 | `shared/` 为双语义：pnpm 包 `@repo/shared`（`src/`）+ 框架脚本（`scripts/` `tools/` `knowledge/`，TASK-039 合入） | `ls shared/` + `python shared/scripts/audit_framework.py --root .`（A2 校验 `shared/` 路径引用可解析） | 执行位 | 2026-10-15 |
+| C16 | `AGENTS.md` §4 树 | `shared/` 为 pnpm 包 `@repo/shared`（`src/` + `dist/`）与本地审计脚本（`scripts/audit-project.py`） | `ls shared/` + `ls shared/scripts/audit-project.py` + `python shared/scripts/audit-project.py`（通过） | 执行位 | 2026-12-18 |
 | P1 | `AGENTS.md` §14.4 | 分支保护已配置（经典保护、enforce_admins、approvals=0） | `gh api repos/huyanluanyuqaq/shadcn-admin/branches/main/protection` | 主控位 | 2026-10-15 |
 | P2 | `docs/operations/github-capability.md` | 平台事实全表（含漂移表） | 按该文档 §8 的复核命令逐条重测 | 主控位 | 2026-10-15 |
 | P3 | `docs/operations/github-capability.md` §1 | Issues **已关闭**（`has_issues=false`），平台不存在任务状态 | `gh api repos/huyanluanyuqaq/shadcn-admin --jq .has_issues`（应输出 `false`） | 主控位 | 2026-11-02 |
 | P4 | `docs/operations/github-capability.md` §1 | 合并后自动删除源分支（`delete_branch_on_merge=true`） | `gh api repos/huyanluanyuqaq/shadcn-admin --jq .delete_branch_on_merge`（应输出 `true`） | 主控位 | 2026-11-02 |
-| C17 | `AGENTS.md` §14.3 / `docs/git-workflow.md` §4 / `docs/agent-collaboration.md` §6 / 能力记录 §5 | `docker.yml` 为**合并即构建** + `latest` 仅 tag 前进（**不是** tag-only） | `grep -nE 'branches:\|tags:' .github/workflows/docker.yml`（应同时见 `branches: ["main"]` 与 `tags: ["v*"]`）+ `grep -n 'ref_type' .github/workflows/docker.yml`（应见 `enable` 门禁） | 执行位 | 2026-11-02 |
-| C18 | `AGENTS.md` §10 / `shared/scripts/audit-project.py` | 框架只读副本**与审计脚本自身**均与中央规范仓一致（TASK-064 新增 A14 后，**两仓工作树字节不一致**可检出；原 `c47509a` 处漂移 12 天）。**能力边界（2026-11-06 / C-2 订正）：** A14 只检出「项目副本 vs 中央副本」的字节不一致，**不能**检出「同步把两侧一并回退」—— 检查逻辑就在被 `shutil.copy2` 全量覆盖的同一文件内，回退后随旧脚本一并消失；也**不能**检出「针对 A14 自身的篡改」（移出 `CHECKS`、FAIL 分支恒真）。两个盲区见 TASK-064 Known Issues #12 / #13 | `python shared/scripts/audit-project.py`（A10 PASS = 规范副本一致；A14 PASS = 审计脚本一致；任一 FAIL 即有漂移；**中央仓不可达时 A10 / A14 输出 WARN 而非 FAIL**，Standalone 限制下不构成强制） | 执行位 | 2026-11-06 |
+| C17 | `AGENTS.md` §14.3 / `docs/git-workflow.md` §4 / 能力记录 §5 | `docker.yml` 为**合并即构建** + `latest` 仅 tag 前进（**不是** tag-only） | `grep -nE 'branches:\|tags:' .github/workflows/docker.yml`（应同时见 `branches: ["main"]` 与 `tags: ["v*"]`）+ `grep -n 'ref_type' .github/workflows/docker.yml`（应见 `enable` 门禁） | 执行位 | 2026-12-18 |
+| C18 | `docs/agent-collaboration.md` §7 / `shared/scripts/audit-project.py` | 本地审计与外部规范仓完全脱钩：只检查仓库内文件，不访问网络、不读取外部规范路径 | `python shared/scripts/audit-project.py`（R1 PASS）；`grep -nE 'urllib|requests|http\.client|socket' shared/scripts/audit-project.py`（应无命中） | 执行位 | 2026-12-18 |
 | H1 | `docs/architecture/overview.md` §1 | 「现状与差距」为接入时基线快照（历史声明） | `sed -n '1,6p' docs/architecture/overview.md`（声明必须在场） | architect | 2026-10-15 |
 | H2 | `docs/decisions/ADR-001/002` 背景节 | 「纯前端 / faker / Clerk / 两套认证路由」为**决策时点**状态 | `sed -n '15,25p' docs/decisions/ADR-001-backend-stack.md` 等（历史记录，禁止改为现状） | architect | 2026-10-15 |
 | H3 | `docs/decisions/ADR-003` | 镜像内不含 mihomo 二进制 | `grep -c mihomo Dockerfile`（应为 0） | architect | 2026-10-15 |
 
 **编号含义：** C = 代码侧现状断言；P = 平台侧断言；H = 历史快照类（声明必须在场、内容不得改）。
 
-> **C17 是本节最有价值的一条（TASK-056 审计发现）。** 它不是「某处写错」，而是**四处一致地错**：
-> `AGENTS.md` §14.3、`docs/git-workflow.md` §4、`docs/agent-collaboration.md` §6、
-> `github-capability.md` §5 都写「`docker.yml` 仅由 tag 触发」，而实现是「合并即构建」。
-> 其中后两处是制度要求「必须逐行一致」的成对落差表 —— **它们确实一致，一致地错**。
+> **C17 是本节最有价值的一条（TASK-056 审计发现）。** 它不是「某处写错」，而是**多处一致地错**：
+> `AGENTS.md` §14.3、`docs/git-workflow.md` §4、`github-capability.md` §5 当时都写「`docker.yml`
+> 仅由 tag 触发」，而实现是「合并即构建」。制度要求「必须逐行一致」的成对落差表
+> **确实一致，一致地错**。该教训保留：一致性必须对照实现，不能只做文本互校。
 >
 > **由此确立一条判据纪律：** 「两处必须同步」这类约束只能保证**文本彼此相同**，
 > 不能保证**文本与事实相同**。复核任何成对/多处复述的断言时，**判据必须是实现文件**，
@@ -129,7 +131,7 @@
 2. **周期全量（主控位）：** 阶段归档时或每 10 个任务，指派一次 §2 全表复核；
    每次复核后更新「上次复核」列。
 3. **平台侧（P1/P2）：** 引用前必须重测（平台配置不在版本历史内，已两次实证漂移）。
-4. **记录：** 复核结论写入当次任务的 `handoffs/`；本清单的修订随任务交付请求合入。
+4. **记录：** 复核结论写入当次任务单 `TASK.md` 的事件记录/交付证据；本清单的修订随任务交付请求合入。
 5. **新增断言：** 任何人向 `AGENTS.md` / `docs/**` 写入新的否定性 / 绝对性断言时，
    **必须同时在 §2 登记一行**（位置 + 命令 + 责任位）—— 未登记的断言视为未验证。
 

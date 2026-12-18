@@ -48,18 +48,18 @@ Thank you for considering contributing to **shadcn-admin**! Every contribution i
 > used for a self-hosted subscription-management build. Work here is tracked in this repository,
 > not upstream.**
 
-- **Do not use Issues as the task tracker.** Issues are enabled in this repository, but they are
-  **not** the source of truth for scope, acceptance criteria or status — task files under
-  `tasks/**/TASK.md` are. Do not rely on the upstream issue tracker or Discussions either; they
-  belong to the upstream project and are not monitored here.
+- **Do not use Issues as the task tracker.** Issues are closed in this fork. Task files under
+  `tasks/**/TASK.md` are the single source of truth for scope, acceptance criteria and status.
+  Do not rely on the upstream issue tracker or Discussions either; they belong to the upstream
+  project and are not monitored here.
 - **Bug Fixes / Features:** describe the reproduction steps and the expected result in the
-  pull request itself. Work is tracked as task files under `tasks/**/TASK.md`, which are the
-  source of truth for scope, acceptance criteria and status.
+  pull request itself. Work is tracked as task files under `tasks/**/TASK.md` using
+  [`../docs/task-template.md`](../docs/task-template.md).
 - **Documentation:** improvements to the documentation are always appreciated.
 
 > **Note:** For the upstream project, PRs adding new features without a prior issue or discussion
 > will not be accepted. In this fork, the requirement is instead that **every PR is backed by a
-> task file** under `tasks/` (see `docs/agent-collaboration.md`).
+> task file** under `tasks/` (see [`../docs/agent-collaboration.md`](../docs/agent-collaboration.md)).
 
 ---
 
@@ -81,20 +81,19 @@ pnpm lint && pnpm format && pnpm knip && pnpm build
 
 - **Follow the [PR Template](./PULL_REQUEST_TEMPLATE.md).** Its sections are:
   - Related task (`Refs: TASK-NNN`)
-  - Change summary
-  - In scope / out of scope, and the changed-file list
+  - Change summary and scope (in scope / out of scope, changed files)
   - Test results — **paste the actual commands and output**, never just "all green"
-  - Tests not run, and why
-  - Compatibility / security / deployment impact
-  - Rollback plan
-  - Open issues
+  - Tests not run, compatibility / security / deployment impact
+  - Rollback plan and open issues
   - Author self-check
+- The PR description is a projection of `tasks/**/TASK.md`; the task file remains the source of truth.
 - Ensure your changes pass **CI checks** (`.github/workflows/ci.yml`).
-- Keep PRs **focused** and **concise**; one PR per task.
-- Merge strategy is **rebase-merge** (`docs/git-workflow.md` §4).
-- Do not push directly to `main`; all changes go through a pull request.
-  (Branch protection is not configured yet, so this is a convention — see
-  `docs/operations/github-capability.md`.)
+- Keep PRs **focused** and **concise**; one PR per task, one task at a time.
+- Merge strategy is **rebase-merge** ([`../docs/git-workflow.md`](../docs/git-workflow.md) §4).
+- Do not push directly to `main`; all changes go through a pull request. Branch protection
+  enforces this and the required CI checks; see [`../docs/operations/github-capability.md`](../docs/operations/github-capability.md).
+- After review passes, the executor keeps the final record update in the same PR
+  (`Status: DONE` under `tasks/done/`); no post-merge writeback PR is needed.
 
 ---
 
