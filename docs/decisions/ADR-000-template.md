@@ -130,7 +130,7 @@ Superseded by: {{ADR-NNN or 无}}
 
 ## 何时必须创建 ADR
 
-以下情况**必须**创建 ADR（见 `.agents/rules/documentation.md` §5）：
+以下情况**必须**创建 ADR：
 
 - 引入或替换核心依赖 / 框架 / 数据库
 - 改变系统架构（分层、模块边界、通信方式）
