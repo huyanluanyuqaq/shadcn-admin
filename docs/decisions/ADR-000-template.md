@@ -2,10 +2,6 @@
 
 > 复制本模板到 `docs/decisions/ADR-<NNN>.md`。替换所有 `{{...}}`。
 > 编号从 `001` 开始，单调递增，**不复用已废弃的编号**。
->
-> **同步说明：** 每个项目在 `docs/decisions/ADR-000-template.md` 保留了一份等价副本，
-> 以保证项目脱离 Workspace（Standalone 模式）后仍可创建 ADR。
-> 修改本文件时，请同步 `templates/project/docs/decisions/ADR-000-template.md`。
 
 ---
 
