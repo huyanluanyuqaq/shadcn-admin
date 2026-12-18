@@ -36,10 +36,10 @@ Updated: 2026-12-18
 - [x] AC-1：两文件不再出现 `.agents` 路径；验证：`grep -rn '\.agents' docs/decisions/ADR-000-template.md docs/operations/known-pitfalls.md`；期望：无输出。**实测：无输出（grep exit=1）**
 - [x] AC-2：ADR 模板「何时必须创建 ADR」节自足；验证：读该节；期望：「必须」与「不需要」两类判据条目完整，不依赖已删除文档的章节。**实测：5 条「必须」+ 3 条「不需要」齐备，无外部章节引用**
 - [x] AC-3：`python shared/scripts/audit-project.py` → `PASS=9 FAIL=0 WARN=0 SKIP=0`，退出码 0。**实测：一致，exit=0**
-- [x] AC-4：`python scripts/check-traceability.py --base origin/main` → PASS。**实测：`[traceability] PASS —— 3 个提交均引用了真实存在的任务`（exit=0）**
+- [x] AC-4：`python scripts/check-traceability.py --base origin/main` → PASS。**实测：`[traceability] PASS`，基线 `origin/main` 的全部提交均引用了真实存在的任务（exit=0）**
 - [x] AC-5：`pnpm format:check` 通过；`git diff --check` 无输出。**实测：`All matched files use Prettier code style!`；`git diff --check` 无输出**
 - [x] AC-6：`shared/scripts/audit-project.py` 零改动；验证：`git diff --stat origin/main -- shared/scripts/audit-project.py`；期望：空。**实测：无输出**
-- [x] AC-7：PR 最新 head 的 `audit` / `install-lint-build` / `traceability` 全绿；每个提交含 `Refs: TASK-069`。**实测：三个提交 footer 均含 `Refs: TASK-069`；PR #62 在 head `b9f7e1f`（含全部文档改动）的 `audit` / `install-lint-build` / `traceability` 全 pass（run 50326795957，`smoke` 亦 pass）。本记录提交只改任务单，其后新 head 的必需检查由主控位合并前核对**
+- [x] AC-7：PR 最新 head 的 `audit` / `install-lint-build` / `traceability` 全绿；每个提交含 `Refs: TASK-069`。**实测：所有提交 footer 均含 `Refs: TASK-069`（traceability PASS）；head `b9f7e1f`（含全部文档改动）run 50326795957 与 head `58fe883` run 50327611914 的 `audit` / `install-lint-build` / `traceability` 全 pass（`smoke` 亦 pass）。其后仅任务单记录提交，合并前以 PR 最新 head 为准**
 
 **额外约束 / 依赖：**
 
@@ -68,7 +68,7 @@ Blocked by: 无
 - `pnpm format:check` → `All matched files use Prettier code style!`
 - `git diff --check` → 无输出
 - `git diff --stat origin/main -- shared/scripts/audit-project.py` → 空（审计脚本零改动）
-- PR #62 head `b9f7e1f`（run 50326795957）：`audit` pass / `install-lint-build` pass / `traceability` pass / `smoke` pass
+- PR #62 head `b9f7e1f`（run 50326795957）与 head `58fe883`（run 50327611914）：`audit` / `install-lint-build` / `traceability` / `smoke` 全 pass
 
 **偏差与遗留：**
 
