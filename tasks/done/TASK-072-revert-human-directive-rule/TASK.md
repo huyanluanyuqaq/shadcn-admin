@@ -5,7 +5,7 @@
 ## Meta
 
 Task ID: TASK-072
-Status: REVIEW
+Status: DONE
 Owner: executor@session-2026-12-19
 Risk: normal
 Branch: docs/TASK-072-revert-human-directive-rule
@@ -46,7 +46,7 @@ Updated: 2026-12-19
 
 ## 当前交接
 
-Next action: 主控位：审核 PR #66（当前 head 为记录提交）
+Next action: 主控位：核对记录提交（仅任务记录）并 rebase-merge 收口
 Blocked by: 无
 
 ## 交付与验证
@@ -55,7 +55,7 @@ Blocked by: 无
 
 - `AGENTS.md`（修改，删除 §11 元规则引用块 6 行）
 - `tasks/done/TASK-071-human-directive-priority/TASK.md`（删除）
-- `tasks/review/TASK-072-revert-human-directive-rule/TASK.md`（新增，交付时移入 `tasks/review/`）
+- `tasks/done/TASK-072-revert-human-directive-rule/TASK.md`（新增，收口时移入 `tasks/done/`）
 
 **验证证据：**
 
@@ -73,9 +73,9 @@ Blocked by: 无
 
 ## 审核与收口
 
-Verdict: 待审核
+Verdict: PASS（主控位 2026-12-19 回复「主控审核已过」；AC-1～AC-5 均有交付证据，无阻断项）
 阻断项: 无
-收口: 无
+收口: PR #66 记录提交后由主控位 rebase-merge
 
 ## 事件记录
 
@@ -86,3 +86,5 @@ Verdict: 待审核
 | 2026-12-19 | 主控位 | START | 核对契约一致，回复 START |
 | 2026-12-19 | 执行位 | IMPLEMENTED | `71093b7` 删除 §11 元规则引用块；`0f42a97` 删除 TASK-071 档案 |
 | 2026-12-19 | 执行位 | DELIVERED | 任务单转 REVIEW 并移入 `tasks/review/`，PR #66 标记可审查 |
+| 2026-12-19 | 主控位 | PASS | 主控位回复「主控审核已过」，无阻断项 |
+| 2026-12-19 | 执行位 | DONE | 记录提交：写入判决、转 DONE 并移入 `tasks/done/`，等待主控位合并 |
