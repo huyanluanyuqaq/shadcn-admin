@@ -10,14 +10,14 @@
 Task ID: TASK-065
 Title: 为审计脚本门禁建立不随同步覆盖的外部锚点
 Workflow: feature
-Status: READY
+Status: CANCELLED
 Priority: P1
 Level: L
 Owner: ""
 Owner Since: ""
 Assigned Role: developer
 Created: 2026-11-06
-Updated: 2026-11-06
+Updated: 2026-12-19
 Branch: ""
 Requires Human Approval: true
 ```
@@ -178,9 +178,21 @@ Non-Scope (files):
 
 ## Current State
 
-**待领取，且被三项依赖阻塞。** 任务已由 Coordinator 定义并派单，尚未分配 Owner。
-在 TASK-064 整改完成并复审通过、中央规范仓 PR #1 合并、人类批准新增 CI 门禁作业之前，
-本任务**不得进入 `ACTIVE`**。
+**已作废（CANCELLED），2026-12-19 人类裁决。**
+
+任务的实现前提已被 TASK-068（协作机制重构，已合并）从架构中移除：
+`sync-framework.py` 与「中央规范仓」同步体系不再存在，`AGENTS.md`、`docs/agent-collaboration.md`
+与 `docs/operations/negative-assertion-review.md` 均明确声明规则自包含、不依赖中央规范仓。
+因此本任务在 `Current State` 中列出的三项依赖（尤其「中央规范仓 PR #1 合并」与
+「人类批准新增 CI 门禁作业」）已不可能满足，继续保留只会留下无法闭合的悬空任务。
+
+关联 PR #55（悬空产物：自 2026-11-28 起 `BLOCKED`、无 CI 检查、无审查）已由主控位关闭并写明原因，
+其分支 `feat/TASK-065-gate-external-anchor` 已删除。任务档案移入 `tasks/done/` 仅作事实留痕，
+**不代表已完成任何验收标准**。
+
+> 历史留痕（作废前原文，供追溯）：待领取，且被三项依赖阻塞。任务已由 Coordinator 定义并派单，
+> 尚未分配 Owner。在 TASK-064 整改完成并复审通过、中央规范仓 PR #1 合并、人类批准新增 CI 门禁作业之前，
+> 本任务**不得进入 `ACTIVE`**。
 
 ---
 
@@ -252,3 +264,6 @@ Non-Scope (files):
   表述，外部锚点单独立本任务。
 - 本任务与 TASK-064 的关系：TASK-064 负责「把话说准」，本任务负责「把风险真正堵上」。
   两者都完成后，才能在档案中写「R-2 已闭合」。
+- **作废记录（2026-12-19）：** 人类裁决直接作废；主控位关闭 PR #55（附原因）、删除其分支，
+  任务档案移入 `tasks/done/`，Status 由 `READY` 改为 `CANCELLED`。作废理由：实现前提（中央规范仓
+  同步体系）已被 TASK-068 移除，三项依赖无法闭合。此改动为运维清理，不代表任务完成或通过验收。
