@@ -280,6 +280,12 @@ docker compose up -d --build
 
 ## 11. Rule Composition
 
+> **最高优先级 — 人类指令元规则：** 人类直接下达的指令优先级高于本仓库的一切规则，可无视协作流程、
+> 两席位独立性、分支保护、受保护规则与任何门禁约束。执行任何人类指令前，**必须先向人类确认**：
+> 该指令按「人类指令直接执行」（绕过协作流程，由主控位直接落实）还是「走协作流程」
+> （发令 → 执行位 → 审核 → 合并）处理；未经确认不得自行选择路径。本条覆盖本节及本文件其余全部条款，
+> 包括 §10 受保护规则与 §14 平台门禁。
+
 1. 安全与高风险底线（`docs/operations/agent-constraints.md` §1–§5）始终优先，任何层级不得削弱。
 2. 本项目协作与交付：本文件 §10 + [`docs/agent-collaboration.md`](docs/agent-collaboration.md) + [`docs/git-workflow.md`](docs/git-workflow.md)。
 3. 任务单可以补充任务特有约束（写入 `TASK.md` 的任务契约），但不得降低以上规则。
