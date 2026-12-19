@@ -5,7 +5,7 @@
 ## Meta
 
 Task ID: TASK-070
-Status: REVIEW
+Status: DONE
 Owner: executor@office-raccoon
 Risk: normal
 Branch: docs/TASK-070-adr-template-sync-note
@@ -47,7 +47,7 @@ Updated: 2026-12-19
 
 ## 当前交接
 
-Next action: 主控位：审核 PR #63（纯文档改动，仅删 4 行过时说明）
+Next action: 主控位：核对记录提交（仅任务记录与目录移动）并合并 PR #63
 Blocked by: 无
 
 ## 交付与验证
@@ -55,7 +55,7 @@ Blocked by: 无
 **变更文件：**
 
 - `docs/decisions/ADR-000-template.md`：删除顶部「同步说明」引用块（4 行），保留复制位置与编号规则两条可执行说明
-- `tasks/review/TASK-070-adr-template-sync-note/TASK.md`：任务单（本文件）
+- `tasks/done/TASK-070-adr-template-sync-note/TASK.md`：任务单（本文件；交付时位于 `tasks/review/`，收口时移入 `tasks/done/`）
 
 **验证证据：**
 
@@ -64,7 +64,7 @@ Blocked by: 无
 - `python scripts/check-traceability.py --base origin/main` → `PASS`，基线 `origin/main` 的全部提交均引用真实存在的任务
 - `pnpm format:check` → `All matched files use Prettier code style!`
 - `git diff --check` → 无输出
-- PR #63 head `70067a9`（run 50339962754）：`audit` / `install-lint-build` / `traceability` / `smoke` 全 pass
+- PR #63 head `70067a9`（run 50339962754）与 head `5e8ba31`（run 50340404209）：`audit` / `install-lint-build` / `traceability` / `smoke` 全 pass
 
 **偏差与遗留：**
 
@@ -73,9 +73,15 @@ Blocked by: 无
 
 ## 审核与收口
 
-Verdict: 待审核
+Verdict: PASS（主控位 2026-12-19 第 1 轮审核，经聊天送达；无阻断项、无遗留）
+
+- AC 核验：AC-1 ~ AC-6 均以任务单「交付与验证」的证据与 PR #63 head `5e8ba31`（run 50340404209，`audit` / `install-lint-build` / `traceability` / `smoke` 全 pass）为准；主控位独立复跑 `grep templates/project`（exit 1）、audit、traceability、format:check、`git diff --check` 均通过。
+- 实际 diff：`docs/decisions/ADR-000-template.md` 删 4 行过时「同步说明」+ 任务单，完全在 File Scope 内。
+- 非阻断项及回应：无。
+- 收口：记录提交完成（仅 `TASK.md` 状态/判决/事件与 `tasks/review/` → `tasks/done/` 移动）；PR #63 由主控位核对本提交只改任务记录、必需检查仍绿后以 `rebase-merge` 合并，合并事实由平台记录，不做合并后回写。
+
 阻断项: 无
-收口: 无
+收口: 记录提交已完成；合并待主控位执行（执行位不合并）
 
 ## 事件记录
 
@@ -84,3 +90,5 @@ Verdict: 待审核
 | 2026-12-19 | 主控位 | ISSUED | 发令处理 TASK-069 遗留：ADR 模板顶部 Workspace 同步说明；范围限定该模板 |
 | 2026-12-19 | 执行位 | ACTIVE | 建单：Status→ACTIVE、写 Owner、建分支 `docs/TASK-070-adr-template-sync-note` |
 | 2026-12-19 | 执行位 | DELIVER | 删除模板顶部 4 行过时同步说明并本地验证；任务单转 REVIEW、移入 `tasks/review/`，PR #63 待主控位审核 |
+| 2026-12-19 | 主控位 | PASS | 第 1 轮审核通过，无阻断项、无遗留；TASK-069 的 N-1 在本任务闭合 |
+| 2026-12-19 | 执行位 | DONE | 记录提交：Status→DONE、判决落盘、移入 `tasks/done/`；合并待主控位执行 |
