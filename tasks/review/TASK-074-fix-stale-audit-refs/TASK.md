@@ -5,7 +5,7 @@
 ## Meta
 
 Task ID: TASK-074
-Status: ACTIVE
+Status: REVIEW
 Owner: executor@session-8cd6ffab
 Risk: normal
 Branch: docs/TASK-074-fix-stale-audit-refs
@@ -59,22 +59,35 @@ Updated: 2026-12-20
 
 ## 当前交接
 
-Next action: 主控位：核对任务单与发令一致，回复 START
+Next action: 主控位：审核 PR #68（必需检查全绿后按 §4.4 判决）
 Blocked by: 无
 
 ## 交付与验证
 
 **变更文件：**
 
-- 待实施后填写
+- `docs/operations/github-capability.md`（:86 旧脚本引用 → `shared/scripts/audit-project.py`（R8））
+- `docs/operations/known-pitfalls.md`（TASK-047 落地段改「当时…现已…」；:320 自检命令 → `python shared/scripts/audit-project.py`）
+- `tasks/active/` → `tasks/review/` 目录移动 + 本任务单状态/记录更新
 
 **验证证据：**
 
-- 待实施后填写
+- `grep -n 'audit-repo.py' docs/operations/github-capability.md` → 无命中（现行断言残留清零）
+- `grep -n 'audit-project.py' docs/operations/github-capability.md` → :86 命中
+- `ls shared/scripts/audit-project.py` → 存在
+- `python shared/scripts/audit-project.py` → `[PASS] R8 3 个必需检查名与工作流作业名一致`；汇总 PASS=9 FAIL=0 WARN=0 SKIP=0
+- `grep -n 'audit-repo.py' docs/operations/known-pitfalls.md` → 仅剩 :300 历史描述
+- `grep -n '"R3"\|"R8"' shared/scripts/audit-project.py` → R3/R8 实现存在（R3 含 `DUPLICATE_ID_EXEMPTIONS` 045 白名单）
+- `grep -n '不补 Merge Record' docs/agent-collaboration.md` → :132 命中（§4.5）
+- `grep -rn 'python scripts/audit-repo.py' docs/ AGENTS.md README.md` → 无命中；`python shared/scripts/audit-project.py` 实跑 PASS=9 FAIL=0
+- `pnpm format:check` → All matched files use Prettier code style!
+- `python scripts/check-traceability.py --base origin/main` → PASS，待检提交均引用真实任务
+- `git diff --check` → 无输出
 
 **偏差与遗留：**
 
-- 无（B-1 为发令明确的遗留记录项，实施后登记于此）
+- B-1（发令指定遗留，非本任务范围）：`docs/operations/known-pitfalls.md:210`「Dockerfile 本就用 corepack 锁 `pnpm@10.29.3`」为历史记录且已过时，主控位已判 N-1；本任务不修正，在此登记备查。
+- 无其他偏差。
 
 ## 审核与收口
 
@@ -88,3 +101,6 @@ Verdict: 待审核
 | ---- | ---- | ---- | ---- |
 | 2026-12-20 | 主控位 | ISSUED | 发出任务契约：修正 docs/operations/ 下 3 处失效的审计脚本/门禁引用（File Scope 两个 md，AC-1～AC-6，起点 d65be12） |
 | 2026-12-20 | 执行位 | CREATED | 从 `origin/main`（`d65be12`）建分支 `docs/TASK-074-fix-stale-audit-refs`，创建本任务单（Status: ACTIVE），开 Draft PR #68，待 START |
+| 2026-12-20 | 主控位 | START | 核对通过回复 START：契约冻结；B-1 为发令指定遗留项，实施后在「偏差与遗留」登记，不修正 |
+| 2026-12-20 | 执行位 | IMPLEMENTED | 修正三处断言：`github-capability.md:86` → `audit-project.py`（R8）；`known-pitfalls.md` TASK-047 段改「当时…现已…」（F9→R3 继承，F8 随 §4.5 废弃）；:320 命令 → `python shared/scripts/audit-project.py`；B-1 登记于「偏差与遗留」；任务目录转 `tasks/review/`，Status: REVIEW |
+| 2026-12-20 | 执行位 | DELIVERED | 推送 `docs/TASK-074-fix-stale-audit-refs`（PR #68）并发 [交付] 回执：AC-1～AC-6 逐条证据 |
