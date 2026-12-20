@@ -5,7 +5,7 @@
 ## Meta
 
 Task ID: TASK-073
-Status: REVIEW
+Status: ACTIVE
 Owner: executor@session-2026-12-20
 Risk: normal
 Branch: docs/TASK-073-doc-fact-fix
@@ -65,21 +65,18 @@ Updated: 2026-12-20
 
 ## 当前交接
 
-Next action: 执行位：回执已发，等待主控位 START / 审核；审核通过后按同 PR 流程记录收口提交并 rebase-merge
+Next action: 执行位：等待主控位 START
 Blocked by: 无
 
 ## 交付与验证
 
 **变更文件：**
 
-- `AGENTS.md`（仅修改第 105 行 smoke.ts 冒烟项：189 项 → 180 项）
-- `tasks/active/TASK-073-doc-fact-fix/TASK.md`（新增任务单）
-- `docs/analysis/` 下 4 份草稿（本地删除，不进 commit，见收口）
+-
 
 **验证证据：**
 
-扫描清单（AC-2）与逐条证据命令见交付回执。核心证据：
-
+<命令>` → <结果>`
 - `git grep -c 'check(' server/scripts/smoke.ts` → `server/scripts/smoke.ts:180`
 - `git grep -n 'smoke' AGENTS.md` → 命中第 105 行（原 189）与第 173 行（`pnpm --filter server smoke`）
 - 版本/结构计数：`node` 读取 `package.json` version = `2.2.1`；`src/components/ui` 文件数 = `30`；
@@ -87,11 +84,11 @@ Blocked by: 无
 
 **偏差与遗留：**
 
-- 无（预审未覆盖但无法以命令判定的项，若存在则在回执中列为「存疑」并回报，不擅自改动）
+- 无
 
 ## 审核与收口
 
-Verdict: REVIEW
+Verdict: 待审核
 阻断项: 无
 收口: 无
 
@@ -101,9 +98,5 @@ Verdict: REVIEW
 | ---- | ---- | ---- | ---- |
 | 2026-12-20 | 主控位 | ISSUED | 发出任务契约：以 project-evaluation-2026-12-20.md 为线索、以实际代码为准，系统修正正式文档事实断言，并删除 docs/analysis/ 4 份草稿 |
 | 2026-12-20 | 执行位 | CREATED | 从 `origin/main`（`49f5a7e`）建分支 `docs/TASK-073-doc-fact-fix`，创建本任务单（Status: ACTIVE），开 Draft PR |
-| 2026-12-20 | 主控位 | START | 核对契约一致，回复 START |
-| 2026-12-20 | 执行位 | IMPLEMENTED | 修正 `AGENTS.md:105`（189 → 180） |
-| 2026-12-20 | 执行位 | DELIVERED | 任务单转 REVIEW，发交付回执（AC-1～AC-7 自检 + 文档扫描清单 + 验证证据） |
-| 2026-12-20 | 执行位 | DELETED | 删除 `docs/analysis/` 下 4 份临时草稿（本地操作，不进 commit） |
 
-**未发生事件（不得虚构）：** 主控位 PASS / DONE、同 PR 收口提交与 rebase-merge 尚未发生。
+**未发生事件（不得虚构）：** 主控位 START / 审核、实施、交付与收口尚未发生。
