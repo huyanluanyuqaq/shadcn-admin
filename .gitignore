@@ -44,3 +44,8 @@ dist-ssr
 
 # TASK-040 temporary files
 .task040-*
+
+# 本地 agent / 工具临时目录（非项目产物，不入库）
+.box-agent/
+.box-agent-scratch/
+.loomy-skill-learned-*/
