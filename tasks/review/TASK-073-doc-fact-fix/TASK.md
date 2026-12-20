@@ -65,7 +65,7 @@ Updated: 2026-12-20
 
 ## 当前交接
 
-Next action: 执行位：本地删除 docs/analysis/ 草稿，回执 AC-1～AC-7 自检后等待主控位 START / 审核
+Next action: 执行位：回执已发，等待主控位 START / 审核；审核通过后按同 PR 流程记录收口提交并 rebase-merge
 Blocked by: 无
 
 ## 交付与验证
@@ -104,5 +104,6 @@ Verdict: REVIEW
 | 2026-12-20 | 主控位 | START | 核对契约一致，回复 START |
 | 2026-12-20 | 执行位 | IMPLEMENTED | 修正 `AGENTS.md:105`（189 → 180） |
 | 2026-12-20 | 执行位 | DELIVERED | 任务单转 REVIEW，发交付回执（AC-1～AC-7 自检 + 文档扫描清单 + 验证证据） |
-| 2026-12-20 | 主控位 | PASS | 主控位回复「主控审核已过」，无阻断项 |
-| 2026-12-20 | 执行位 | DONE | 记录提交：写入判决、转 DONE 并移入 `tasks/done/`，等待主控位 rebase-merge 收口 |
+| 2026-12-20 | 执行位 | DELETED | 删除 `docs/analysis/` 下 4 份临时草稿（本地操作，不进 commit） |
+
+**未发生事件（不得虚构）：** 主控位 PASS / DONE、同 PR 收口提交与 rebase-merge 尚未发生。
