@@ -5,7 +5,7 @@
 ## Meta
 
 Task ID: TASK-075
-Status: ACTIVE
+Status: REVIEW
 Owner: executor@session-8cd6ffab
 Risk: normal
 Branch: chore/TASK-075-ignore-local-agent-dirs
@@ -43,18 +43,25 @@ Updated: 2026-12-21
 
 ## 当前交接
 
-Next action: 主控位：核对任务契约并回复 START
+Next action: 主控位：审核 PR #69（必需检查全绿后按 §4.4 判决）
 Blocked by: 无
 
 ## 交付与验证
 
 **变更文件：**
 
-- 待实施后填写
+- `.gitignore`（末尾追加注释 + 三条 ignore 规则，+5 行；未重复追加、未 revert 重写，与发令目标逐字一致）
+- `tasks/active/` → `tasks/review/` 任务目录移动 + 本任务单状态/记录更新
 
 **验证证据：**
 
-- 待实施后填写
+- `git check-ignore -v .box-agent/ .box-agent-scratch/ .loomy-skill-learned-*/` → 分别命中 `.gitignore:49` / `.gitignore:50` / `.gitignore:51`
+- `git status --short`（实施提交后）→ 无任何输出（三个目录不再列为未跟踪）
+- `git diff origin/main...HEAD --stat` → 仅 `.gitignore` 与任务单（见交付提交后 diff）
+- `python shared/scripts/audit-project.py` → PASS=9 FAIL=0 WARN=0 SKIP=0
+- `pnpm format:check` → All matched files use Prettier code style!
+- `python scripts/check-traceability.py --base origin/main` → PASS（提交均引用真实任务）
+- `git diff --check` → 无输出
 
 **偏差与遗留：**
 
@@ -72,3 +79,6 @@ Verdict: 待审核
 | ---- | ---- | ---- | ---- |
 | 2026-12-21 | 主控位 | ISSUED | 发出任务契约：将 `.box-agent/`、`.box-agent-scratch/`、`.loomy-skill-learned-*/` 三条 ignore 规则正式入库，目录保留不删 |
 | 2026-12-21 | 执行位 | CREATED | 核对起点 `origin/main`（`8f7125e`）与工作区 `.gitignore` 未提交改动（与目标逐字一致）；从 `origin/main` 建分支 `chore/TASK-075-ignore-local-agent-dirs`，创建本任务单（Status: ACTIVE），开 Draft PR #69，待 START |
+| 2026-12-21 | 主控位 | START | 回复 START：契约冻结，可直接提交工作区 `.gitignore` 改动 |
+| 2026-12-21 | 执行位 | IMPLEMENTED | 提交工作区 `.gitignore` 改动（`595cba1`，与发令目标逐字一致、未重复追加/未 revert）；三个磁盘目录原位保留；AC-1～AC-4 逐条验证通过 |
+| 2026-12-21 | 执行位 | DELIVERED | 任务目录转 `tasks/review/`（Status: REVIEW），推送 `chore/TASK-075-ignore-local-agent-dirs`（PR #69）并发 [交付] 回执：AC-1～AC-5 逐条证据 |
