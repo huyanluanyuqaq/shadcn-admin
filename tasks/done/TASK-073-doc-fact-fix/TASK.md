@@ -5,7 +5,7 @@
 ## Meta
 
 Task ID: TASK-073
-Status: REVIEW
+Status: DONE
 Owner: executor@session-2026-12-20
 Risk: normal
 Branch: docs/TASK-073-doc-fact-fix
@@ -65,7 +65,7 @@ Updated: 2026-12-20
 
 ## 当前交接
 
-Next action: 主控位：审核 PR #67 最新 head（AC-1～AC-7 核验）；PASS 后由执行位做同 PR 记录提交
+Next action: 主控位：核对本记录提交仅改任务记录与目录移动、必需检查仍绿后，以 rebase-merge 合并 PR #67
 Blocked by: 无
 
 ## 交付与验证
@@ -139,14 +139,24 @@ Blocked by: 无
 
 **偏差与遗留：**
 
-- 无
-- 另见一处未改项（回报主控位定夺）：`docs/operations/known-pitfalls.md` §11「规避（已于 2026-10-10 落地）」第 3 条称 Dockerfile 锁 `pnpm@10.29.3`，实测 Dockerfile:16 为 `corepack prepare pnpm@12.10.1 --activate`（TASK-045 与 CI 对齐）。该句属 2026-10-10 时点的历史事件记录，不是现状数字/版本断言，本轮未改。
+- 偏差：无
+- 遗留（N-1，主控位判定不阻塞合并）：`docs/operations/known-pitfalls.md` §11「规避（已于 2026-10-10 落地）」第 3 条称 Dockerfile 锁 `pnpm@10.29.3`，实测 Dockerfile:16 为 `corepack prepare pnpm@12.10.1 --activate`（TASK-045 与 CI 对齐）。该句属 2026-10-10 时点的历史事件记录，不是现状数字/版本断言，本轮未改；按主控位判决记入遗留，如需跟进由主控位另发任务。
 
 ## 审核与收口
 
-Verdict: 待审核
+Verdict: PASS（主控位 2026-12-20 审核通过；AC-1～AC-7 均有交付证据，无阻断项）
+
+- AC 核验：AC-1（`AGENTS.md:105` 为 180 项，与 `grep -c 'check(' server/scripts/smoke.ts`=180 一致）；AC-2（交付回执 AC-2 扫描清单逐条机器证据）；AC-3（`git diff` 除 `AGENTS.md:105` 外无基于 evaluation 错误断言的改动）；AC-4（`docs/analysis/` 4 份草稿已删，`git status` 无相关项）；AC-5（audit `PASS=9 FAIL=0 WARN=0 SKIP=0`、`pnpm format:check` 通过、traceability PASS、`git diff --check` 无输出）；AC-6（diff 仅 `AGENTS.md` 与任务单，无代码改动）；AC-7（提交 footer 含 `Refs: TASK-073`）。证据位置见「交付与验证」。
+- 实际 diff：仅 `AGENTS.md:105`（189→180）与任务单，完全在 File Scope 内，无代码/测试改动。
+- 非阻断项 N-1：`known-pitfalls.md` §11 `pnpm@10.29.3` 历史陈述（非现状断言），不阻塞合并，已记入「遗留」。
+
 阻断项: 无
-收口: 无
+
+非阻断项及回应:
+
+- **N-1：** 上述 `known-pitfalls.md` §11 历史陈述，超出本轮「现状数字/版本断言」范围，本轮不改，记入遗留；如需跟进由主控位另发任务。
+
+收口: 记录提交完成（仅 `TASK.md` 状态/判决/事件与 `tasks/review/` → `tasks/done/` 移动）；PR #67 由主控位核对本提交只改任务记录、必需检查仍绿后以 `rebase-merge` 合并，合并事实由平台记录，不做合并后回写
 
 ## 事件记录
 
@@ -157,5 +167,7 @@ Verdict: 待审核
 | 2026-12-20 | 主控位 | START | 核对契约一致，回复 START；`TASK.md` 契约冻结 |
 | 2026-12-20 | 执行位 | IMPLEMENTED | 修正 `AGENTS.md:105`（189 → 180）；补 AC-2 扫描清单；任务目录 `tasks/active/` → `tasks/review/`，`Status: REVIEW` |
 | 2026-12-20 | 执行位 | DELIVERED | 推送 `docs/TASK-073-doc-fact-fix`（PR #67）并发 [交付] 回执：AC-1～AC-7 自检 + AC-2 扫描清单 + 验证证据 |
+| 2026-12-20 | 主控位 | PASS | 审核通过（AC-1～AC-7 均有交付证据，无阻断项；N-1 非阻断，记入遗留） |
+| 2026-12-20 | 执行位 | DONE | 记录提交：写入判决、`Status`→`DONE`、移入 `tasks/done/`、填 PR #67 验收结果、N-1 记入遗留；待主控位合并 |
 
-**未发生事件（不得虚构）：** 主控位审核、PASS、同 PR 收口提交与 rebase-merge 尚未发生。
+**未发生事件（不得虚构）：** 主控位 rebase-merge 合并尚未发生（执行位不合并）。
