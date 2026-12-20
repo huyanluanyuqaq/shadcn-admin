@@ -83,7 +83,7 @@
 | `traceability` | [`../../.github/workflows/ci.yml`](../../.github/workflows/ci.yml) | 交付可追溯性（PR 内提交须引用真实任务） | **是**（2026-11-02 起，`gh api` 实测已在 `contexts` 中） |
 
 **权威声明位置：** [`../../AGENTS.md`](../../AGENTS.md) §14（本节与其保持一致）。
-`scripts/audit-repo.py` 会校验两处命名与工作流实际作业名一致。
+`shared/scripts/audit-project.py` 的 R8 会校验 `AGENTS.md` 声明的必需检查名与对应工作流的实际作业名一致。
 
 **实测（2026-11-02，主控位把它加入必需检查之后复跑）：**
 `required_status_checks.contexts` = `["audit", "install-lint-build", "traceability"]`（三项齐全），

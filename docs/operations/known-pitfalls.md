@@ -304,19 +304,29 @@ config-drawer 15/15、search-provider 7/8 等）。
 理由：编号字面引用遍布 git 历史、PR 描述、已移除的旧公共规范副本与 `docs/`，改名/加后缀维护成本与
 引用破坏面远大于收益。**禁止**任何形式的「假修复」（改 ID、移库、加 `045b` 之类后缀）。
 
-**落地（TASK-047）：** `scripts/audit-repo.py` 新增两条门禁：
+**落地（TASK-047，当时）：** 在上述旧门禁脚本中新增两条门禁：
 
 - **F9 任务编号唯一性**：解析全部 `tasks/*/TASK-*/TASK.md` 的 Task ID（YAML 与表格两种
   历史形态都认），重复即 FAIL；唯一例外是显式白名单 `F9_HD1_WHITELIST`（两个 045 目录 +
-  理由 + 裁决日期，见脚本头注释）。白名单外的任何重复编号必须 FAIL。
+  理由 + 裁决日期，见当时脚本头注释）。白名单外的任何重复编号必须 FAIL。
 - **F8 Merge Record 章节存在性**：TASK-026 起的档案缺 `## Merge Record` 章节即 FAIL
-  （TASK-001~025 为制度确立前的历史档案，显式豁免清单见脚本头注释）。
+  （TASK-001~025 为制度确立前的历史档案，显式豁免清单见当时脚本头注释）。
 
-两条检查均已做**反向验证**（故意造缺陷 → FAIL → 复原 → PASS），输出存 TASK-047 交付记录。
+两条检查当时均已做**反向验证**（故意造缺陷 → FAIL → 复原 → PASS），输出存 TASK-047 交付记录。
+
+**现已（2026-12-20 核对现状）：** 上述两条门禁随审计脚本换代与规程修订已分别演进：
+
+- **F9 编号唯一性由 `shared/scripts/audit-project.py` 的 R3 继承**：解析全部 `tasks/**/TASK.md`
+  的 Task ID（YAML 与表格两种历史形态都认），未登记的重复编号即 FAIL；045 白名单
+  （`DUPLICATE_ID_EXEMPTIONS`，两个 045 目录 + 理由 + 裁决日期）按 HD-1 裁决继续豁免，
+  历史断号仅提示。
+- **F8 Merge Record 章节门禁已随现行规程废弃**：现行规程
+  [`../agent-collaboration.md`](../agent-collaboration.md) §4.5「不补 Merge Record」明确
+  合并后不补写 Merge Record，现行审计（R1–R9）不再检查该章节。
 
 **排查提示（给下一个任务的取号者）：**
 
 - 新任务取号前：`find tasks -maxdepth 2 -type d -name "TASK-*"` 实测最大编号，**再加一**；
-  若并发分配是常态，取号后立即 `python scripts/audit-repo.py` 自检撞号。
+  若并发分配是常态，取号后立即 `python shared/scripts/audit-project.py` 自检撞号。
 - 两个历史 045 并存属**人工裁决后的合法共存**，不是待清理项；任何「顺手统一编号」的
   重构都是违规改动。
