@@ -9,7 +9,7 @@ Status: ACTIVE
 Owner: executor@session-8cd6ffab
 Risk: normal
 Branch: chore/TASK-075-ignore-local-agent-dirs
-PR: 待创建
+PR: #69（Draft）
 Updated: 2026-12-21
 
 ## 任务契约
@@ -71,4 +71,4 @@ Verdict: 待审核
 | 时间 | 角色 | 事件 | 摘要 |
 | ---- | ---- | ---- | ---- |
 | 2026-12-21 | 主控位 | ISSUED | 发出任务契约：将 `.box-agent/`、`.box-agent-scratch/`、`.loomy-skill-learned-*/` 三条 ignore 规则正式入库，目录保留不删 |
-| 2026-12-21 | 执行位 | CREATED | 核对起点 `origin/main`（`8f7125e`）与工作区 `.gitignore` 未提交改动（与目标逐字一致）；从 `origin/main` 建分支 `chore/TASK-075-ignore-local-agent-dirs`，创建本任务单（Status: ACTIVE），开 Draft PR，待 START |
+| 2026-12-21 | 执行位 | CREATED | 核对起点 `origin/main`（`8f7125e`）与工作区 `.gitignore` 未提交改动（与目标逐字一致）；从 `origin/main` 建分支 `chore/TASK-075-ignore-local-agent-dirs`，创建本任务单（Status: ACTIVE），开 Draft PR #69，待 START |
