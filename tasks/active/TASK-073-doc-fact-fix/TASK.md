@@ -65,7 +65,7 @@ Updated: 2026-12-20
 
 ## 当前交接
 
-Next action: 执行位：等待主控位 START
+Next action: 执行位：等待主控位交付与收口指令
 Blocked by: 无
 
 ## 交付与验证
