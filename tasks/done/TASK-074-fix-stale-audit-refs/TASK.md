@@ -5,7 +5,7 @@
 ## Meta
 
 Task ID: TASK-074
-Status: REVIEW
+Status: DONE
 Owner: executor@session-8cd6ffab
 Risk: normal
 Branch: docs/TASK-074-fix-stale-audit-refs
@@ -59,7 +59,7 @@ Updated: 2026-12-20
 
 ## 当前交接
 
-Next action: 主控位：审核 PR #68（必需检查全绿后按 §4.4 判决）
+Next action: 主控位：核对本记录提交仅改任务记录与目录移动、必需检查仍绿后，以 rebase-merge 合并 PR #68
 Blocked by: 无
 
 ## 交付与验证
@@ -91,9 +91,14 @@ Blocked by: 无
 
 ## 审核与收口
 
-Verdict: 待审核
+Verdict: PASS（主控位 2026-12-20 审核通过；AC-1～AC-6 逐条核验通过，无阻断项）
+
+- AC 核验：主控位确认 AC-1～AC-6 全部通过（证据见「交付与验证」）；门禁：PR #68 head `1f6ba94` 四项检查（audit / traceability / install-lint-build / smoke）全 SUCCESS，MERGEABLE。
+- 非阻断项 N-1（B-1，发令指定遗留）：`docs/operations/known-pitfalls.md:210` pnpm@10.29.3 历史陈述过时，已按发令登记于「偏差与遗留」，不阻塞合并。
+
 阻断项: 无
-收口: 无
+
+收口: 本记录提交仅改任务记录（`Status`→`DONE`、移入 `tasks/done/`、写入判决与事件），待主控位以 rebase-merge 合并 PR #68
 
 ## 事件记录
 
@@ -104,3 +109,7 @@ Verdict: 待审核
 | 2026-12-20 | 主控位 | START | 核对通过回复 START：契约冻结；B-1 为发令指定遗留项，实施后在「偏差与遗留」登记，不修正 |
 | 2026-12-20 | 执行位 | IMPLEMENTED | 修正三处断言：`github-capability.md:86` → `audit-project.py`（R8）；`known-pitfalls.md` TASK-047 段改「当时…现已…」（F9→R3 继承，F8 随 §4.5 废弃）；:320 命令 → `python shared/scripts/audit-project.py`；B-1 登记于「偏差与遗留」；任务目录转 `tasks/review/`，Status: REVIEW |
 | 2026-12-20 | 执行位 | DELIVERED | 推送 `docs/TASK-074-fix-stale-audit-refs`（PR #68）并发 [交付] 回执：AC-1～AC-6 逐条证据 |
+| 2026-12-20 | 主控位 | PASS | 审核通过（AC-1～AC-6 逐条核验通过；四项检查全 SUCCESS，MERGEABLE；无阻断项） |
+| 2026-12-20 | 执行位 | DONE | 记录提交：写入判决、`Status`→`DONE`、移入 `tasks/done/`；待主控位核对后 rebase-merge 合并 PR #68 |
+
+**未发生事件（不得虚构）：** 主控位 rebase-merge 合并尚未发生（执行位不合并）。
