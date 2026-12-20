@@ -5,7 +5,7 @@
 ## Meta
 
 Task ID: TASK-073
-Status: ACTIVE
+Status: REVIEW
 Owner: executor@session-2026-12-20
 Risk: normal
 Branch: docs/TASK-073-doc-fact-fix
@@ -65,7 +65,7 @@ Updated: 2026-12-20
 
 ## 当前交接
 
-Next action: 执行位：建分支与任务单后推送并创建 Draft PR，发交付回执，等待主控位 START / 审核
+Next action: 执行位：本地删除 docs/analysis/ 草稿，回执 AC-1～AC-7 自检后等待主控位 START / 审核
 Blocked by: 无
 
 ## 交付与验证
@@ -91,7 +91,7 @@ Blocked by: 无
 
 ## 审核与收口
 
-Verdict: 待审核
+Verdict: REVIEW
 阻断项: 无
 收口: 无
 
