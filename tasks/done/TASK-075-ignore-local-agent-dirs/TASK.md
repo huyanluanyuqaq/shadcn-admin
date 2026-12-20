@@ -5,7 +5,7 @@
 ## Meta
 
 Task ID: TASK-075
-Status: REVIEW
+Status: DONE
 Owner: executor@session-8cd6ffab
 Risk: normal
 Branch: chore/TASK-075-ignore-local-agent-dirs
@@ -43,7 +43,7 @@ Updated: 2026-12-21
 
 ## 当前交接
 
-Next action: 主控位：审核 PR #69（必需检查全绿后按 §4.4 判决）
+Next action: 主控位：核对本记录提交仅改任务记录与目录移动、必需检查仍绿后，以 rebase-merge 合并 PR #69
 Blocked by: 无
 
 ## 交付与验证
@@ -69,9 +69,11 @@ Blocked by: 无
 
 ## 审核与收口
 
-Verdict: 待审核
+Verdict: PASS（主控位 2026-12-21 审核通过，并直接指示执行位做记录提交；AC-1～AC-5 交付证据见「交付与验证」，无阻断项）
+
 阻断项: 无
-收口: 无
+
+收口: 本记录提交仅改任务记录（`Status`→`DONE`、移入 `tasks/done/`、写入判决与事件），待主控位以 rebase-merge 合并 PR #69
 
 ## 事件记录
 
@@ -82,3 +84,7 @@ Verdict: 待审核
 | 2026-12-21 | 主控位 | START | 回复 START：契约冻结，可直接提交工作区 `.gitignore` 改动 |
 | 2026-12-21 | 执行位 | IMPLEMENTED | 提交工作区 `.gitignore` 改动（`595cba1`，与发令目标逐字一致、未重复追加/未 revert）；三个磁盘目录原位保留；AC-1～AC-4 逐条验证通过 |
 | 2026-12-21 | 执行位 | DELIVERED | 任务目录转 `tasks/review/`（Status: REVIEW），推送 `chore/TASK-075-ignore-local-agent-dirs`（PR #69）并发 [交付] 回执：AC-1～AC-5 逐条证据 |
+| 2026-12-21 | 主控位 | PASS | 审核通过并指示执行位做记录提交（AC-1～AC-5 已有交付证据，无阻断项） |
+| 2026-12-21 | 执行位 | DONE | 记录提交：写入判决、`Status`→`DONE`、移入 `tasks/done/`；待主控位核对后 rebase-merge 合并 PR #69 |
+
+**未发生事件（不得虚构）：** 主控位 rebase-merge 合并尚未发生（执行位不合并）。
