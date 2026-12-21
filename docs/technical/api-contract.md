@@ -453,6 +453,7 @@ upsert 语义（匹配键 `(email, pool_id)`，单事务内完成）：
 | POST | `/api/subscriptions/:id/sync` | 单条同步 → `SyncResult` |
 | POST | `/api/subscriptions/preview` | 订阅链接预览（客户表单「拉取订阅更新」）。body `{ url: string }` → `SubscriptionPreview`；失败返回 502 + 中文 message |
 | POST | `/api/subscriptions/scheduler/reload` | 按数据库中 cron 表达式重建调度任务 |
+| GET | `/api/subscriptions/scheduler/status` | → `{ jobs: number, concurrency: number }`（已注册任务数与并发上限） |
 
 预览的两段式策略（`source` 字段区分）：链接**已在订阅管理中登记**时先触发一次
 同步刷新该订阅再返回最新数据（`source: 'db'`）；未登记时由服务端实时拉取
@@ -487,6 +488,58 @@ HEAD 优先回退 GET · 10s 超时 · 并发上限 5 · jitter 0–10 分钟 ·
 `DashboardStats.trafficThresholds[]` 元素：`{ id, name, used, total, percent, threshold, notified }`。
 `threshold` 为当前所在最高阈值（50/80/100），`notified` 表示该阈值是否已发出通知
 （扫描落库于 `customers.traffic_threshold_notified`，穿越式触发、回落重置）。
+
+---
+
+## 通知渠道（Webhook / Telegram / 飞书）
+
+三个渠道都位于 `authMiddleware` 之后。Telegram 与飞书为**单配置**（一个机器人/应用 + 一个接收对象），
+存于 `settings` 表，没有列表 / 分页 / 增删；Webhook 为**多记录**渠道，但数量少，列表不分页。
+事件目录（`shared/src/schema/notifications.ts`）是编译期常量，`eventOptions`
+（`NotificationEventDefinition[]`）随 GET 响应下发，无需单独接口。
+
+### Telegram `/api/telegram`
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | `/api/telegram` | → `TelegramStatus` + `eventOptions`（该渠道可用的事件目录） |
+| PUT | `/api/telegram` | 全量保存配置（body `TelegramConfig`）；按启用状态启停 `/start` 绑定长轮询；→ `TelegramStatus`；入参校验失败 400 |
+| POST | `/api/telegram/test` | 用**当前表单值**测试连接（body `TelegramTestInput`：`botToken` / `chatId` / `proxyUrl`）→ `TelegramTestResult`；连接失败 502 |
+| GET | `/api/telegram/bind-status` | → `{ polling: boolean }`，是否正在等待 `/start` 绑定 |
+
+- `TelegramConfig`：`{ enabled, botToken, chatId, proxyUrl, eventKeys }`（`chatId` / `proxyUrl` 可空）。
+- `TelegramStatus`：`TelegramConfig` + `{ botUsername, lastTestAt, lastError }`（运行状态，未校验 / 未测试为 `null`）。
+- `TelegramTestResult`：`{ ok, botUsername, messageSent, error }`。
+
+### 飞书 `/api/feishu`
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | `/api/feishu` | → `FeishuStatus` + `eventOptions` |
+| PUT | `/api/feishu` | 全量保存配置（body `FeishuConfig`）；凭证更换时清理 token 缓存；→ `FeishuStatus`；入参校验失败 400 |
+| POST | `/api/feishu/test` | 用**当前表单值**测试连接（body `FeishuTestInput`：`appId` / `appSecret` / `receiveId` / `receiveIdType` / `proxyUrl`）→ `FeishuTestResult`；连接失败 502 |
+
+- `FeishuConfig`：`{ enabled, appId, appSecret, receiveId, receiveIdType, proxyUrl, eventKeys }`。
+- `FeishuStatus`：`FeishuConfig` + `{ botName, lastTestAt, lastError }`。
+- `FeishuTestResult`：`{ ok, botName, messageSent, error }`。
+- `receiveIdType`：`chat_id`（`oc_` 前缀）/ `open_id`（`ou_`）/ `user_id` / `union_id`（`on_`）/ `email`。
+
+### Webhooks `/api/webhooks`
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | `/api/webhooks` | → `{ items: Webhook[] }`（无分页） |
+| POST | `/api/webhooks` | 创建（body `WebhookInput`）→ 201 `Webhook` |
+| PUT | `/api/webhooks/:id` | 全量更新 → `Webhook`；不存在 404 |
+| PATCH | `/api/webhooks/:id/toggle` | 启停（无需提交完整对象）→ `Webhook`；不存在 404 |
+| DELETE | `/api/webhooks/:id` | → `{ deleted: number }`；不存在 404 |
+| POST | `/api/webhooks/:id/test` | 以「订阅同步成功」事件构造测试 payload 发送 → `WebhookTestResult`；发送失败 502 |
+
+- `Webhook`：`{ id, name, url, method, contentType, headers, body, enabled, eventKeys, lastTestAt, createdAt, updatedAt }`。
+  `method` 为 `GET | POST`；`contentType` 为 `application/json` / `application/x-www-form-urlencoded` / `text/plain`；
+  `headers` 为 JSON 对象字符串或 `null`；`body` 为自定义模板或 `null`（支持 `title` / `message` / `time` / `event`
+  等变量与 `json .` 整个 payload）。
+- `WebhookTestResult`：`{ ok, status, error }`。
 
 ---
 
