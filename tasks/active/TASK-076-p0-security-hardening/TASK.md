@@ -60,16 +60,20 @@ Updated: 2026-12-21
 
 ## 当前交接
 
-Next action: 主控位：核对任务契约并回复 START（Risk: high，START 前须将人类批准记录写入本任务单）
-Blocked by: 无（等待主控位核对与人类批准）
+Next action: 执行位：按 AC-1～AC-7 实施（契约已冻结）
+Blocked by: 无
 
 ## 审批记录
 
-状态: 待批准 —— 未取得人类批准前不得实施；执行位已停手等待 `START`。
+状态: 已批准（人类，2026-12-21）
+批准原文: 「批准，START」
+批准范围: AC-1 登录失败限流 / AC-2 生产缺 ADMIN_PASSWORD 拒绝启动 / AC-3 生产错误脱敏 / AC-4 安全响应头与生产 CORS 收紧 / AC-5 logs 表默认 30 天保留清理
+备份要求: 日志清理上线前备份 SQLite 数据库，确认 LOG_RETENTION_DAYS 默认 30 天
+回滚方案: revert PR #71
 
 - 影响：登录限流策略、生产启动校验、错误响应内容、全局响应头/CORS、日志数据定时删除
 - 备份：日志清理上线前备份 SQLite 数据库，并确认 `LOG_RETENTION_DAYS` 默认值（30 天）
-- 回滚：revert PR
+- 回滚：revert PR #71
 
 ## 交付与验证
 
@@ -99,3 +103,5 @@ Verdict: 待审核
 | ---- | ---- | ---- | ---- |
 | 2026-12-21 | 主控位 | ISSUED | 发出任务契约：补齐 5 项 P0 安全基线缺口（登录限流 / 生产默认口令 / 错误脱敏 / 安全响应头 / 日志保留），不引入新依赖、不做数据库迁移 |
 | 2026-12-21 | 执行位 | CREATED | 核对起点 `origin/main`（`4366158`）与 active/review 均空；建分支 `fix/TASK-076-p0-security-hardening`，创建本任务单（Status: ACTIVE、Risk: high），推送并开 Draft PR #71，待主控位核对与人类批准 |
+| 2026-12-21 | 人类 | APPROVED | 批准原文「批准，START」：批准范围 AC-1～AC-5；备份要求（上线前备份 SQLite 并确认 30 天默认值）与回滚（revert PR #71）已记录 |
+| 2026-12-21 | 主控位 | START | 回复 START：契约冻结，执行位按 AC-1～AC-7 实施 |
