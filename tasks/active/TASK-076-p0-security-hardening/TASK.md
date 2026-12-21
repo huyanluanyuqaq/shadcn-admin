@@ -81,7 +81,7 @@ Blocked by: 无（等待主控位核对与人类批准）
 
 - 建单：`git switch -c fix/TASK-076-p0-security-hardening origin/main` → 分支基于 `4366158`
 - `python shared/scripts/audit-project.py` → PASS=9 FAIL=0 WARN=0 SKIP=0（建单时）
-- `python scripts/check-traceability.py --base origin/main` → PASS（1 个提交均引用真实任务）
+- `python scripts/check-traceability.py --base origin/main` → PASS（建单与 PR 编号记录共 2 个提交均引用真实任务）
 
 **偏差与遗留：**
 
