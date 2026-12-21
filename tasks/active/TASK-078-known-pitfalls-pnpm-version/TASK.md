@@ -9,7 +9,7 @@ Status: ACTIVE
 Owner: executor@box-agent-2026-12-22
 Risk: normal
 Branch: docs/TASK-078-known-pitfalls-pnpm-version
-PR: 待创建
+PR: #74
 Updated: 2026-12-22
 
 ## 任务契约
@@ -30,7 +30,7 @@ Updated: 2026-12-22
 
 **验收标准：**
 
-- [ ] AC-1：第 210 行所在条目不再声称「Dockerfile 本就用 corepack 锁 `pnpm@10.29.3`」。验证：`grep -n "10.29.3" docs/operations/known-pitfalls.md` 与 `grep -n "corepack" Dockerfile` 对照；期望：该条目改为当前事实——Dockerfile 自 TASK-045（2026-10-18，提交 604017d「pnpm 统一」）起由 corepack 锁 `pnpm@12.10.1`，并保留可复核命令；文件头「更新」日期同步为 2026-12-21（按重发令，以 2026-12-21 原指令文本为准）。
+- [ ] AC-1：第 210 行所在条目不再声称「Dockerfile 本就用 corepack 锁 `pnpm@10.29.3`」。验证：`grep -n "10.29.3" docs/operations/known-pitfalls.md` 与 `grep -n "corepack" Dockerfile` 对照；期望：该条目改为当前事实——Dockerfile 自 TASK-045（2026-10-18，提交 604017d「pnpm 统一」）起由 corepack 锁 `pnpm@12.10.1`，并保留可复核命令；文件头「更新」日期同步为 2026-12-22（START 澄清：按实际实施日执行；原发令写 2026-12-21，跨天修正）。
 - [ ] AC-2：其余历史陈述零改动。验证：`git diff` 中 `known-pitfalls.md` 的变更仅限 AC-1 所述两处；期望：第 32/136/198 行及 §11 对照表逐字不变。
 - [ ] AC-3：纯文档最低验证集全绿。验证：`pnpm format:check`；`python shared/scripts/audit-project.py`；期望：全部通过（R9 链接无断链）。
 
@@ -47,8 +47,8 @@ Updated: 2026-12-22
 
 ## 当前交接
 
-Next action: 执行位：建单回执已发，等待主控位 START；未收到 START 前不实施
-Blocked by: 主控位 START
+Next action: 执行位：实施 AC-1–AC-3，完成后转 REVIEW 并交付
+Blocked by: 无
 
 ## 交付与验证
 
@@ -77,3 +77,4 @@ Verdict: 待审核
 | 2026-12-22 | 主控位 | ISSUED | 重发 TASK-078 契约（原发令 2026-12-21 23:33；新增流程硬约束：建单后停止，等待 START） |
 | 2026-12-22 | 执行位 | CREATED | 从 `origin/main`（9516ecc）新建分支 `docs/TASK-078-known-pitfalls-pnpm-version`，创建本任务单（Status: ACTIVE）；Draft PR 随后创建 |
 | 2026-12-22 | 执行位 | WAITING | 建单回执发出后等待主控位 START；未收到 START 前不实施 |
+| 2026-12-22 | 主控位 | START | 核对通过（含更新日期澄清：AC-1 文件头日期按实际实施日写 2026-12-22；条目内容与复核命令不变） |
