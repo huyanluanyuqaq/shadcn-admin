@@ -3331,10 +3331,71 @@ async function main() {
   // 19. 备份导入与恢复（TASK-050）
   await backupImportAndRestore(token)
 
+  // 20. 安全基线（TASK-076）：响应头 / 开发态 CORS / 登录限流
+  await securityBaseline()
+
   fsMockServer?.close()
 
   console.log(`\n结果：${passed} 通过 / ${failed} 失败`)
   process.exit(failed === 0 ? 0 : 1)
+}
+
+/**
+ * 20. 安全基线（TASK-076）
+ *
+ * 限流段刻意放在最后：连续失败会把本机 IP 锁 15 分钟，不能影响前面需要登录的用例。
+ * 本段默认针对开发态服务（`pnpm --filter server dev`）。
+ */
+async function securityBaseline(): Promise<void> {
+  console.log('\n[20] 安全基线（TASK-076）')
+
+  const health = await req('/api/health')
+  const csp = health.headers.get('content-security-policy') ?? ''
+  check(
+    '安全响应头：nosniff / DENY / Referrer-Policy / CSP',
+    health.headers.get('x-content-type-options') === 'nosniff' &&
+      health.headers.get('x-frame-options') === 'DENY' &&
+      health.headers.get('referrer-policy') !== null &&
+      csp.includes("default-src 'self'"),
+    {
+      nosniff: health.headers.get('x-content-type-options'),
+      frame: health.headers.get('x-frame-options'),
+      referrer: health.headers.get('referrer-policy'),
+    }
+  )
+
+  const devCors = await fetch(`${BASE}/api/health`, {
+    headers: { Origin: 'http://localhost:5173' },
+  })
+  check(
+    '开发环境 CORS 仍为通配（Vite 代理可用）',
+    devCors.headers.get('access-control-allow-origin') === '*',
+    devCors.headers.get('access-control-allow-origin')
+  )
+
+  const statuses: number[] = []
+  for (let i = 0; i < 5; i++) {
+    const res = await req('/api/auth/login', {
+      method: 'POST',
+      body: { username: USERNAME, password: 'x' },
+    })
+    statuses.push(res.status)
+  }
+  check(
+    '登录连续失败：前 4 次 401、第 5 次达阈值 429',
+    statuses.slice(0, 4).every((s) => s === 401) && statuses[4] === 429,
+    statuses
+  )
+
+  const blocked = await req('/api/auth/login', {
+    method: 'POST',
+    body: { username: USERNAME, password: PASSWORD },
+  })
+  check(
+    '限流窗口内正确口令也被拒绝（429 + Retry-After）',
+    blocked.status === 429 && Number(blocked.headers.get('retry-after')) > 0,
+    { status: blocked.status, retryAfter: blocked.headers.get('retry-after') }
+  )
 }
 
 main().catch((err) => {
