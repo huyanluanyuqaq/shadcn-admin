@@ -9,7 +9,7 @@ Status: REVIEW
 Owner: executor@session-01a29692
 Risk: high
 Branch: fix/TASK-076-p0-security-hardening
-PR: #71（Draft）
+PR: #71（Ready for review）
 Updated: 2026-12-21
 
 ## 任务契约
