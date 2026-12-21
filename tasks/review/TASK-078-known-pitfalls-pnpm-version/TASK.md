@@ -5,7 +5,7 @@
 ## Meta
 
 Task ID: TASK-078
-Status: ACTIVE
+Status: REVIEW
 Owner: executor@box-agent-2026-12-22
 Risk: normal
 Branch: docs/TASK-078-known-pitfalls-pnpm-version
@@ -30,9 +30,9 @@ Updated: 2026-12-22
 
 **验收标准：**
 
-- [ ] AC-1：第 210 行所在条目不再声称「Dockerfile 本就用 corepack 锁 `pnpm@10.29.3`」。验证：`grep -n "10.29.3" docs/operations/known-pitfalls.md` 与 `grep -n "corepack" Dockerfile` 对照；期望：该条目改为当前事实——Dockerfile 自 TASK-045（2026-10-18，提交 604017d「pnpm 统一」）起由 corepack 锁 `pnpm@12.10.1`，并保留可复核命令；文件头「更新」日期同步为 2026-12-22（START 澄清：按实际实施日执行；原发令写 2026-12-21，跨天修正）。
-- [ ] AC-2：其余历史陈述零改动。验证：`git diff` 中 `known-pitfalls.md` 的变更仅限 AC-1 所述两处；期望：第 32/136/198 行及 §11 对照表逐字不变。
-- [ ] AC-3：纯文档最低验证集全绿。验证：`pnpm format:check`；`python shared/scripts/audit-project.py`；期望：全部通过（R9 链接无断链）。
+- [x] AC-1：第 210 行所在条目不再声称「Dockerfile 本就用 corepack 锁 `pnpm@10.29.3`」。验证：`grep -n "10.29.3" docs/operations/known-pitfalls.md` 与 `grep -n "corepack" Dockerfile` 对照；期望：该条目改为当前事实——Dockerfile 自 TASK-045（2026-10-18，提交 604017d「pnpm 统一」）起由 corepack 锁 `pnpm@12.10.1`，并保留可复核命令；文件头「更新」日期同步为 2026-12-22（START 澄清：按实际实施日执行；原发令写 2026-12-21，跨天修正）。
+- [x] AC-2：其余历史陈述零改动。验证：`git diff` 中 `known-pitfalls.md` 的变更仅限 AC-1 所述两处；期望：第 32/136/198 行及 §11 对照表逐字不变。
+- [x] AC-3：纯文档最低验证集全绿。验证：`pnpm format:check`；`python shared/scripts/audit-project.py`；期望：全部通过（R9 链接无断链）。
 
 **额外约束 / 依赖：**
 
@@ -47,22 +47,26 @@ Updated: 2026-12-22
 
 ## 当前交接
 
-Next action: 执行位：实施 AC-1–AC-3，完成后转 REVIEW 并交付
+Next action: 主控位：审核 PR #74（逐条核验 AC 与 diff）
 Blocked by: 无
 
 ## 交付与验证
 
 **变更文件：**
 
-- 待填（收到 START 后实施）
+- `docs/operations/known-pitfalls.md`（文件头「更新」+ §11「已落地的规避」第 3 条）
+- `tasks/review/TASK-078-known-pitfalls-pnpm-version/TASK.md`（本任务单，由 `tasks/active/` 移入）
 
 **验证证据：**
 
-- 待填（收到 START 后实施）
+- AC-1：`grep -n "10.29.3" docs/operations/known-pitfalls.md` → 仅剩第 32/136/198 行（历史/环境事实）；第 210 行条目已改为 `pnpm@12.10.1`。`grep -n "corepack" Dockerfile` → 第 16 行 `RUN corepack enable && corepack prepare pnpm@12.10.1 --activate`。`git show -s 604017d` → `2026-10-18 10:44:18 +0800 chore(TASK-045): Docker 流水线四项加固（合并即构建 / pnpm 统一 / 推送重试 / 本地脚本）`。条目内保留复核命令 `grep -n "corepack prepare" Dockerfile`；文件头 `更新：2026-12-22`。
+- AC-2：`git diff -- docs/operations/known-pitfalls.md` → 仅两个 hunk（文件头日期 + §11 规避第 3 条）；第 32/136/198 行与 §11 对照表逐字未动。
+- AC-3：`pnpm format:check` → `All matched files use Prettier code style!`；`python shared/scripts/audit-project.py` → `PASS=9 FAIL=0 WARN=0 SKIP=0`（R8 识别 4 个作业，R9 9 个核心文档链接有效）。
+- CI：以 PR #74 最新 head 结果为准（推送后核验）。
 
 **偏差与遗留：**
 
-- 待填
+- 无。§11 小节标题「规避（已于 2026-10-10 落地）」保留原样：它记录的是该轮规避的落地日期，第 3 条已另行注明 TASK-045 的版本统一时间。
 
 ## 审核与收口
 
@@ -78,3 +82,5 @@ Verdict: 待审核
 | 2026-12-22 | 执行位 | CREATED | 从 `origin/main`（9516ecc）新建分支 `docs/TASK-078-known-pitfalls-pnpm-version`，创建本任务单（Status: ACTIVE）；Draft PR 随后创建 |
 | 2026-12-22 | 执行位 | WAITING | 建单回执发出后等待主控位 START；未收到 START 前不实施 |
 | 2026-12-22 | 主控位 | START | 核对通过（含更新日期澄清：AC-1 文件头日期按实际实施日写 2026-12-22；条目内容与复核命令不变） |
+| 2026-12-22 | 执行位 | IMPLEMENTED | 修正 `known-pitfalls.md` 两处：文件头 `更新：2026-12-22`；§11 规避第 3 条改为 TASK-045（604017d）起 corepack 锁 `pnpm@12.10.1` + 复核命令；AC-1–AC-3 自检通过 |
+| 2026-12-22 | 执行位 | DELIVERED | 任务单转 REVIEW 并移入 `tasks/review/`；PR #74 标记可审查 |
