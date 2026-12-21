@@ -5,8 +5,8 @@
 >
 > 协作规则见 [`../agent-collaboration.md`](../agent-collaboration.md) 与 [`../../AGENTS.md`](../../AGENTS.md) §14；本文件只记录平台事实，不复制规则。
 
-**最后更新：** 2026-11-02（TASK-056 合并后收口：`traceability` **已由主控位加入必需检查**，`contexts` 实测含 3 项；Issues 已关闭、自动删分支已开启）；2026-12-18 仅同步协作规程引用，未重新实测平台状态
-**更新者：** 执行位（TASK-056）；文档引用调整随协作规程重构
+**最后更新：** 2026-12-21（TASK-077：复核 `required_status_checks.contexts` 仍为 3 项，`ci.yml` 第 4 个作业 `smoke` 未入列；见 §3 / §8）；2026-11-02（TASK-056 合并后收口：`traceability` **已由主控位加入必需检查**，`contexts` 实测含 3 项；Issues 已关闭、自动删分支已开启）；2026-12-18 仅同步协作规程引用，未重新实测平台状态
+**更新者：** 执行位（TASK-056）；文档引用调整随协作规程重构；2026-12-21 由执行位（TASK-077）补记 `smoke` 并复核平台状态
 
 > ⚠️ **平台事实会漂移，且改动不进入版本历史。** 本文中所有「可变事实」在跨会话引用前
 > 都应重新实测；已发现的漂移记录在 [§8](#8-平台事实漂移记录)。
@@ -81,6 +81,7 @@
 | `install-lint-build` | [`../../.github/workflows/ci.yml`](../../.github/workflows/ci.yml) | 静态 / 格式 / 测试 / 构建 | **是** |
 | `audit` | [`../../.github/workflows/ci.yml`](../../.github/workflows/ci.yml) | 本地仓库审计（R1–R9） | **是** |
 | `traceability` | [`../../.github/workflows/ci.yml`](../../.github/workflows/ci.yml) | 交付可追溯性（PR 内提交须引用真实任务） | **是**（2026-11-02 起，`gh api` 实测已在 `contexts` 中） |
+| `smoke` | [`../../.github/workflows/ci.yml`](../../.github/workflows/ci.yml) | 端到端冒烟（隔离快照库） | **否**（仅 PR 上报；2026-11-02 / 2026-12-21 实测 `contexts` 均不含它） |
 
 **权威声明位置：** [`../../AGENTS.md`](../../AGENTS.md) §14（本节与其保持一致）。
 `shared/scripts/audit-project.py` 的 R8 会校验 `AGENTS.md` 声明的必需检查名与对应工作流的实际作业名一致。
@@ -89,6 +90,11 @@
 `required_status_checks.contexts` = `["audit", "install-lint-build", "traceability"]`（三项齐全），
 `strict = false`，`checks` 中三项的 `app_id` 均为 `15368`。因此 `traceability` **当前是门禁**，
 红灯会阻止合并。原始输出见 TASK-056 合并后收口的 Handoff。
+
+**复核（2026-12-21，TASK-077，只读）：** `ci.yml` 共 4 个作业：`install-lint-build`、`audit`、`traceability`、`smoke`。
+`smoke` 于 2026-11-04 随 TASK-060 加入，仅 `pull_request` 触发；`required_status_checks.contexts` 仍为
+`["audit", "install-lint-build", "traceability"]`（3 项），`smoke` **不在必需检查内**，红灯不阻止合并。
+平台事实会漂移，跨会话引用前按 §8 重新实测。
 
 > **启用顺序（不可颠倒；本任务已按此顺序执行完毕，本条作为历史说明保留）：**
 > ① 本作业先随 TASK-056 合并进 `main`（PR #29，`merge_commit_sha` `4958eb1`）；

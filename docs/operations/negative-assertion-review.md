@@ -39,31 +39,33 @@
 
 | # | 位置 | 断言（当前表述） | 复核命令 | 责任位 | 上次复核 |
 | --- | --- | --- | --- | --- | --- |
-| C1 | `AGENTS.md` §3 表 / §13.2 | 后端/数据库/认证/容器化四行均为「已建设」；数据持久化（刷新不丢） | `ls server/src/index.ts server/drizzle/*.sql Dockerfile docker-compose.yml` | 执行位 | 2026-10-15 |
-| C2 | `AGENTS.md` §3 表 | 依赖版本（TS ~6.0 / React 19.2 / Vite 8 / Router 1.168 / Query 5.99 / axios 1.15 / Table 8.21 / Recharts 3.8 / rhf 7 / zod 4 / zustand 5 / Tailwind 4.2） | `grep -E '"(typescript\|react\|vite\|@tanstack/react-router\|@tanstack/react-query\|axios\|@tanstack/react-table\|recharts\|react-hook-form\|zod\|zustand\|tailwindcss)"' package.json` | 执行位 | 2026-10-15 |
-| C3 | `AGENTS.md` §3 表 | `src/components/ui/` 有 30 个组件 | `ls src/components/ui/ \| wc -l` | 执行位 | 2026-10-15 |
-| C4 | `AGENTS.md` §4 树 | `README.md` 主体为上游原文，末尾保留「Agent Collaboration」入口 | `tail -n 20 README.md`（应见该入口）；`head -n 5 README.md`（应仍为上游 README） | 执行位 | 2026-12-18 |
-| C5 | `AGENTS.md` §4 树 | `netlify.toml` 为上游遗留、已被 docker compose 取代 | `ls netlify.toml docker-compose.yml` | 执行位 | 2026-10-15 |
-| C6 | `AGENTS.md` §4 / §10 | `data/` 仅存于 customers / notifications / subscriptions 且**不含 mock 数据**（仅 `schema.ts` + 其测试）；`@faker-js/faker` 与 `data.ts` 零残留 | `ls src/features/*/data/`；`grep -rn faker package.json server/package.json shared/package.json`；`grep -rln faker src/`（后两者空 = 成立） | 执行位 | 2026-10-15 |
-| C7 | `AGENTS.md` §6 | 测试范例指向 `features/customers/`（原 `features/users/` 已不存在） | `ls src/features/customers/components/*.test.tsx` | 执行位 | 2026-10-15 |
-| C8 | `AGENTS.md` §9 表 | `docs/operations/` 含 `agent-constraints.md` / `github-capability.md` / `negative-assertion-review.md`；`agent-collaboration.md` / `git-workflow.md` 存在 | `ls docs/operations/*.md docs/agent-collaboration.md docs/git-workflow.md` | 执行位 | 2026-10-15 |
-| C9 | `AGENTS.md` §10–§12 / `docs/agent-collaboration.md` | 规则自包含：现行入口、规则与脚本不引用旧框架副本或中央规范仓 | `python shared/scripts/audit-project.py`（R1 PASS，检查全部现行入口/规则/脚本） | 执行位 | 2026-12-18 |
-| C10 | `AGENTS.md` §13.1 | `projects/business-manager` 为 Tailwind 3.4 | `grep '"tailwindcss"' ../business-manager/src/client/package.json` | architect | 2026-10-15 |
-| C11 | `AGENTS.md` §13.6 | better-sqlite3 限定 `^12.4.1`（v13 起无预编译） | `grep better-sqlite3 server/package.json` | 执行位 | 2026-10-15 |
-| C12 | `AGENTS.md` §14.1 | 必需检查表与工作流作业名一致 | `python shared/scripts/audit-project.py`（R8：PASS = 一致；声明表被删时 R8 报 FAIL 而非放行） | 执行位 | 2026-12-18 |
-| C13 | `AGENTS.md` §14.5 | 不设 `.github/CODEOWNERS` | `ls .github/CODEOWNERS 2>/dev/null`（有输出即为失真） | 执行位 | 2026-10-15 |
-| C14 | `AGENTS.md` §14.6 | `stale.yml` 已处置：无 schedule 触发器、PR 侧 `-1` 禁用、最小权限、**无任何无人值守自动运行** | `grep -A2 '^on:' .github/workflows/stale.yml`（应仅见 `workflow_dispatch`）+ `grep "days-before-pr-stale" .github/workflows/stale.yml`（应为 -1） | 执行位 | 2026-10-15 |
-| C15 | `AGENTS.md` §14.6 | 上游遗留资产存在：`.github/ISSUE_TEMPLATE/`、`.github/CODE_OF_CONDUCT.md`、`.github/FUNDING.yml`、根 `netlify.toml`；`.github/CODEOWNERS` 不存在 | `ls .github/ISSUE_TEMPLATE .github/CODE_OF_CONDUCT.md .github/FUNDING.yml netlify.toml` + `ls .github/CODEOWNERS 2>&1`（后者应不存在） | 执行位 | 2026-10-15 |
-| C16 | `AGENTS.md` §4 树 | `shared/` 为 pnpm 包 `@repo/shared`（`src/` + `dist/`）与本地审计脚本（`scripts/audit-project.py`） | `ls shared/` + `ls shared/scripts/audit-project.py` + `python shared/scripts/audit-project.py`（通过） | 执行位 | 2026-12-18 |
-| P1 | `AGENTS.md` §14.4 | 分支保护已配置（经典保护、enforce_admins、approvals=0） | `gh api repos/huyanluanyuqaq/shadcn-admin/branches/main/protection` | 主控位 | 2026-10-15 |
-| P2 | `docs/operations/github-capability.md` | 平台事实全表（含漂移表） | 按该文档 §8 的复核命令逐条重测 | 主控位 | 2026-10-15 |
-| P3 | `docs/operations/github-capability.md` §1 | Issues **已关闭**（`has_issues=false`），平台不存在任务状态 | `gh api repos/huyanluanyuqaq/shadcn-admin --jq .has_issues`（应输出 `false`） | 主控位 | 2026-11-02 |
-| P4 | `docs/operations/github-capability.md` §1 | 合并后自动删除源分支（`delete_branch_on_merge=true`） | `gh api repos/huyanluanyuqaq/shadcn-admin --jq .delete_branch_on_merge`（应输出 `true`） | 主控位 | 2026-11-02 |
-| C17 | `AGENTS.md` §14.3 / `docs/git-workflow.md` §4 / 能力记录 §5 | `docker.yml` 为**合并即构建** + `latest` 仅 tag 前进（**不是** tag-only） | `grep -nE 'branches:\|tags:' .github/workflows/docker.yml`（应同时见 `branches: ["main"]` 与 `tags: ["v*"]`）+ `grep -n 'ref_type' .github/workflows/docker.yml`（应见 `enable` 门禁） | 执行位 | 2026-12-18 |
-| C18 | `docs/agent-collaboration.md` §7 / `shared/scripts/audit-project.py` | 本地审计与外部规范仓完全脱钩：只检查仓库内文件，不访问网络、不读取外部规范路径 | `python shared/scripts/audit-project.py`（R1 PASS）；`grep -nE 'urllib|requests|http\.client|socket' shared/scripts/audit-project.py`（应无命中） | 执行位 | 2026-12-18 |
-| H1 | `docs/architecture/overview.md` §1 | 「现状与差距」为接入时基线快照（历史声明） | `sed -n '1,6p' docs/architecture/overview.md`（声明必须在场） | architect | 2026-10-15 |
-| H2 | `docs/decisions/ADR-001/002` 背景节 | 「纯前端 / faker / Clerk / 两套认证路由」为**决策时点**状态 | `sed -n '15,25p' docs/decisions/ADR-001-backend-stack.md` 等（历史记录，禁止改为现状） | architect | 2026-10-15 |
-| H3 | `docs/decisions/ADR-003` | 镜像内不含 mihomo 二进制 | `grep -c mihomo Dockerfile`（应为 0） | architect | 2026-10-15 |
+| C1 | `AGENTS.md` §3 表 / §13.2 | 后端/数据库/认证/容器化四行均为「已建设」；数据持久化（刷新不丢） | `ls server/src/index.ts server/drizzle/*.sql Dockerfile docker-compose.yml` | 执行位 | 2026-12-21 |
+| C2 | `AGENTS.md` §3 表 | 依赖版本（TS ~6.0 / React 19.2 / Vite 8 / Router 1.168 / Query 5.99 / axios 1.15 / Table 8.21 / Recharts 3.8 / rhf 7 / zod 4 / zustand 5 / Tailwind 4.2） | `grep -E '"(typescript\|react\|vite\|@tanstack/react-router\|@tanstack/react-query\|axios\|@tanstack/react-table\|recharts\|react-hook-form\|zod\|zustand\|tailwindcss)"' package.json` | 执行位 | 2026-12-21 |
+| C3 | `AGENTS.md` §3 表 | `src/components/ui/` 有 30 个组件 | `ls src/components/ui/ \| wc -l` | 执行位 | 2026-12-21 |
+| C4 | `AGENTS.md` §4 树 | `README.md` 主体为上游原文，末尾保留「Agent Collaboration」入口 | `tail -n 20 README.md`（应见该入口）；`head -n 5 README.md`（应仍为上游 README） | 执行位 | 2026-12-21 |
+| C5 | `AGENTS.md` §4 树 | `netlify.toml` 为上游遗留、已被 docker compose 取代 | `ls netlify.toml docker-compose.yml` | 执行位 | 2026-12-21 |
+| C6 | `AGENTS.md` §4 / §10 | `data/` 仅存于 customers / notifications / subscriptions 且**不含 mock 数据**（仅 `schema.ts` + 其测试）；`@faker-js/faker` 与 `data.ts` 零残留 | `ls src/features/*/data/`；`grep -rn faker package.json server/package.json shared/package.json`；`grep -rln faker src/`（后两者空 = 成立） | 执行位 | 2026-12-21 |
+| C7 | `AGENTS.md` §6 | 测试范例指向 `features/customers/`（原 `features/users/` 已不存在） | `ls src/features/customers/components/*.test.tsx` | 执行位 | 2026-12-21 |
+| C8 | `AGENTS.md` §9 表 | `docs/operations/` 含 `agent-constraints.md` / `github-capability.md` / `negative-assertion-review.md`；`agent-collaboration.md` / `git-workflow.md` 存在 | `ls docs/operations/*.md docs/agent-collaboration.md docs/git-workflow.md` | 执行位 | 2026-12-21 |
+| C9 | `AGENTS.md` §10–§12 / `docs/agent-collaboration.md` | 规则自包含：现行入口、规则与脚本不引用旧框架副本或中央规范仓 | `python shared/scripts/audit-project.py`（R1 PASS，检查全部现行入口/规则/脚本） | 执行位 | 2026-12-21 |
+| C10 | `AGENTS.md` §13.1 | `projects/business-manager` 为 Tailwind 3.4 | `grep '"tailwindcss"' ../business-manager/src/client/package.json` | architect | 2026-12-21（未复核：独立 clone 无该路径） |
+| C11 | `AGENTS.md` §13.6 | better-sqlite3 限定 `^12.4.1`（v13 起无预编译） | `grep better-sqlite3 server/package.json` | 执行位 | 2026-12-21 |
+| C12 | `AGENTS.md` §14.1 | 必需检查表与工作流作业名一致 | `python shared/scripts/audit-project.py`（R8：PASS = 一致；声明表被删时 R8 报 FAIL 而非放行） | 执行位 | 2026-12-21 |
+| C13 | `AGENTS.md` §14.5 | 不设 `.github/CODEOWNERS` | `ls .github/CODEOWNERS 2>/dev/null`（有输出即为失真） | 执行位 | 2026-12-21 |
+| C14 | `AGENTS.md` §14.6 | `stale.yml` 已处置：无 schedule 触发器、PR 侧 `-1` 禁用、最小权限、**无任何无人值守自动运行** | `grep -A2 '^on:' .github/workflows/stale.yml`（应仅见 `workflow_dispatch`）+ `grep "days-before-pr-stale" .github/workflows/stale.yml`（应为 -1） | 执行位 | 2026-12-21 |
+| C15 | `AGENTS.md` §14.6 | 上游遗留资产存在：`.github/ISSUE_TEMPLATE/`、`.github/CODE_OF_CONDUCT.md`、`.github/FUNDING.yml`、根 `netlify.toml`；`.github/CODEOWNERS` 不存在 | `ls .github/ISSUE_TEMPLATE .github/CODE_OF_CONDUCT.md .github/FUNDING.yml netlify.toml` + `ls .github/CODEOWNERS 2>&1`（后者应不存在） | 执行位 | 2026-12-21 |
+| C16 | `AGENTS.md` §4 树 | `shared/` 为 pnpm 包 `@repo/shared`（`src/` + `dist/`）与本地审计脚本（`scripts/audit-project.py`） | `ls shared/` + `ls shared/scripts/audit-project.py` + `python shared/scripts/audit-project.py`（通过） | 执行位 | 2026-12-21 |
+| C17 | `AGENTS.md` §14.3 / `docs/git-workflow.md` §4 / 能力记录 §5 | `docker.yml` 为**合并即构建** + `latest` 仅 tag 前进（**不是** tag-only） | `grep -nE 'branches:\|tags:' .github/workflows/docker.yml`（应同时见 `branches: ["main"]` 与 `tags: ["v*"]`）+ `grep -n 'ref_type' .github/workflows/docker.yml`（应见 `enable` 门禁） | 执行位 | 2026-12-21 |
+| C18 | `docs/agent-collaboration.md` §7 / `shared/scripts/audit-project.py` | 本地审计与外部规范仓完全脱钩：只检查仓库内文件，不访问网络、不读取外部规范路径 | `python shared/scripts/audit-project.py`（R1 PASS）；`grep -nE 'urllib' shared/scripts/audit-project.py`（应无命中；`requests` / `http.client` / `socket` 同理） | 执行位 | 2026-12-21 |
+| C19 | `AGENTS.md` §5 | 生产未设置 `CORS_ORIGIN` 时不注册 CORS；开发允许任意来源 | `grep -n "resolveCorsOrigin" server/src/lib/security.ts server/src/index.ts`（应见生产返回 `null`、开发返回 `*`） | 执行位 | 2026-12-21 |
+| P1 | `AGENTS.md` §14.4 | 分支保护已配置（经典保护、enforce_admins、approvals=0） | `gh api repos/huyanluanyuqaq/shadcn-admin/branches/main/protection` | 主控位 | 2026-12-21 |
+| P2 | `docs/operations/github-capability.md` | 平台事实全表（含漂移表） | 按该文档 §8 的复核命令逐条重测 | 主控位 | 2026-12-21 |
+| P3 | `docs/operations/github-capability.md` §1 | Issues **已关闭**（`has_issues=false`），平台不存在任务状态 | `gh api repos/huyanluanyuqaq/shadcn-admin --jq .has_issues`（应输出 `false`） | 主控位 | 2026-12-21 |
+| P4 | `docs/operations/github-capability.md` §1 | 合并后自动删除源分支（`delete_branch_on_merge=true`） | `gh api repos/huyanluanyuqaq/shadcn-admin --jq .delete_branch_on_merge`（应输出 `true`） | 主控位 | 2026-12-21 |
+| P5 | `AGENTS.md` §14.1 / `docs/operations/github-capability.md` §3 | `ci.yml` 的 `smoke` 作业**不在**必需检查 `contexts` 内 | `gh api repos/huyanluanyuqaq/shadcn-admin/branches/main/protection/required_status_checks --jq .contexts`（应不含 `smoke`） | 主控位 | 2026-12-21 |
+| H1 | `docs/architecture/overview.md` §1 | 「现状与差距」为接入时基线快照（历史声明） | `sed -n '1,6p' docs/architecture/overview.md`（声明必须在场） | architect | 2026-12-21 |
+| H2 | `docs/decisions/ADR-001/002` 背景节 | 「纯前端 / faker / Clerk / 两套认证路由」为**决策时点**状态 | `sed -n '15,25p' docs/decisions/ADR-001-backend-stack.md` 等（历史记录，禁止改为现状） | architect | 2026-12-21 |
+| H3 | `docs/decisions/ADR-003` | 镜像内不含 mihomo 二进制 | `grep -c mihomo Dockerfile`（应为 0） | architect | 2026-12-21 |
 
 **编号含义：** C = 代码侧现状断言；P = 平台侧断言；H = 历史快照类（声明必须在场、内容不得改）。
 
@@ -78,7 +80,7 @@
 
 ---
 
-## 3. 首次全量复核记录（2026-10-15 · TASK-032）
+## 3. 全量复核记录（2026-10-15 · TASK-032 首次）
 
 **范围：** `AGENTS.md`、`README.md`、`docs/**` 全部否定性 / 绝对性表述。
 **结论：6 处修正（5 处过时改写 + 1 处同类失真）+ 1 处误判回退；§2 清单共 20 条断言（17 条现状 + 3 条历史快照类），其余全部判定成立（逐条见 §3.2）。**
@@ -111,6 +113,19 @@
 - `docs/decisions/ADR-001/002/003`：决策时点状态与设计 rationale，历史记录。
 - `docs/technical/api-contract.md`：schema 级唯一性 / 404 语义，与迁移一致。
 - `docs/operations/github-capability.md`、`known-pitfalls.md`：平台事实与事件记录，各有复核机制。
+
+### 3.3 复验记录（2026-12-21 · TASK-077）
+
+**范围：** §2 全表 27 条断言（C1–C19、P1–P5、H1–H3）。
+
+**执行方式：** 逐条执行「复核命令」列；平台侧（P1–P5）以 `gh api` 只读重测，未改动任何平台设置。
+
+**结论：**
+
+- 26 条断言成立，复核日期更新为 2026-12-21。
+- C10 无法在独立 clone 中复核：`../business-manager` 不在本仓库，命令返回 `No such file or directory`。断言本身未被证伪，但也未在本次确认；已在该行注明。
+- 平台侧复测：`contexts` = `["audit", "install-lint-build", "traceability"]`（3 项，`smoke` 未入列）、`strict=false`、`enforce_admins=true`、`approvals=0`、`allow_force_pushes=false`、`allow_deletions=false`、`required_linear_history=false`、`has_issues=false`、`delete_branch_on_merge=true`。平台事实会漂移，引用前仍须按 §8 重测。
+- 新增登记两条断言：C19（生产未设置 `CORS_ORIGIN` 时不注册 CORS）与 P5（`smoke` 不在必需检查内），对应 TASK-077 新增/修正的表述。
 
 ---
 
