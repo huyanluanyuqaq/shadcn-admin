@@ -74,7 +74,7 @@ Blocked by: 无
 - AC-5：`api-contract.md` 含 `/api/telegram/bind-status`、`/api/feishu/test`、`/api/webhooks/:id/toggle`、`/api/webhooks/:id/test`、`/api/subscriptions/scheduler/status`；响应字段对照 `shared/src/schema/notifications.ts` 与路由实现。
 - AC-6：逐条执行 §2 复核命令 → 26/27 条成立，日期更新为 2026-12-21；C10 因独立 clone 无 `../business-manager` 未复核并在行内注明；平台侧 P1–P5 以 `gh api` 只读重测（`has_issues=false`、`delete_branch_on_merge=true`、`enforce_admins=true`、`approvals=0`、`strict=false`）；新增 C19（CORS 生产不注册）与 P5（`smoke` 不在 contexts）。
 - AC-7：`pnpm format:check` → `All matched files use Prettier code style!`；`python shared/scripts/audit-project.py` → `PASS=9 FAIL=0 WARN=0 SKIP=0`（R8 识别 4 个作业，R9 9 个核心文档链接有效）。
-- CI：`install-lint-build` / `audit` / `traceability` 以 PR #72 最新 head 结果为准（推送后核验）。
+- CI：交付提交 `b0fd98a`（PR #72）的 `install-lint-build` / `audit` / `traceability` / `smoke` 全部通过（run [50826521299](https://github.com/huyanluanyuqaq/shadcn-admin/actions/runs/50826521299)）；本记录提交只改任务单。
 
 **偏差与遗留：**
 
