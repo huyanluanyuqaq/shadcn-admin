@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { resolveAdminPassword } from './lib/startup-config.js'
 
 /**
  * 环境变量与启动配置。
@@ -55,7 +56,14 @@ export const config = {
     rejectDefaultInProd: true,
   }),
   adminUsername: process.env.ADMIN_USERNAME ?? 'admin',
-  adminPassword: required('ADMIN_PASSWORD', 'admin123'),
+  /**
+   * 管理员口令（TASK-076 AC-2）：生产环境缺失/为空直接抛错拒绝启动，
+   * 与 `JWT_SECRET` 的 fail-fast 一致；非生产保留默认口令。
+   */
+  adminPassword: resolveAdminPassword({
+    nodeEnv: process.env.NODE_ENV,
+    adminPassword: process.env.ADMIN_PASSWORD,
+  }),
   /** 前端构建产物目录；容器内 cwd 为 /app，故默认 /app/client/dist */
   clientDist: process.env.CLIENT_DIST ?? resolve(process.cwd(), 'client', 'dist'),
   /** 是否在启动时自动注册订阅同步任务 */
@@ -96,7 +104,3 @@ export const config = {
 process.env.JWT_SECRET = config.jwtSecret
 process.env.DATABASE_URL = config.databaseUrl
 process.env.PORT = String(config.port)
-
-if (isProduction && process.env.ADMIN_PASSWORD === undefined) {
-  console.warn('[env] 警告：生产环境未设置 ADMIN_PASSWORD，正在使用默认口令，请立即修改')
-}
