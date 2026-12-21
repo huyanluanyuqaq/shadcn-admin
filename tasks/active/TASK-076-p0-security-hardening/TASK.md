@@ -9,7 +9,7 @@ Status: ACTIVE
 Owner: executor@session-20261221
 Risk: high
 Branch: fix/TASK-076-p0-security-hardening
-PR: 待创建
+PR: #70（Draft）
 Updated: 2026-12-21
 
 ## 任务契约
@@ -87,4 +87,4 @@ Verdict: 待审核
 | 时间 | 角色 | 事件 | 摘要 |
 | ---- | ---- | ---- | ---- |
 | 2026-12-21 | 主控位 | ISSUED | 发布 TASK-076 契约：P0 安全基线加固（AC-1～AC-7，Risk: high，待人类审批后 START） |
-| 2026-12-21 | 执行位 | CREATED | 从 `origin/main`（`4366158`）建分支 `fix/TASK-076-p0-security-hardening`，创建本任务单（Status: ACTIVE），开 Draft PR，待主控位核对与人类审批 |
+| 2026-12-21 | 执行位 | CREATED | 从 `origin/main`（`4366158`）建分支 `fix/TASK-076-p0-security-hardening`，创建本任务单（Status: ACTIVE），开 Draft PR #70，待主控位核对与人类审批 |
