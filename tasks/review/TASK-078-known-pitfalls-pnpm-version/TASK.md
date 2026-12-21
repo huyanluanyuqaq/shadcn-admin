@@ -56,7 +56,7 @@ Blocked by: 无
 - AC-1：`grep -n "10.29.3" docs/operations/known-pitfalls.md` → 仅剩第 32/136/198 行（历史/环境事实）；第 210 行条目已改为 `pnpm@12.10.1`。`grep -n "corepack" Dockerfile` → 第 16 行 `RUN corepack enable && corepack prepare pnpm@12.10.1 --activate`。`git show -s 604017d` → `2026-10-18 10:44:18 +0800 chore(TASK-045): Docker 流水线四项加固（合并即构建 / pnpm 统一 / 推送重试 / 本地脚本）`。条目内保留复核命令 `grep -n "corepack prepare" Dockerfile`；文件头 `更新：2026-12-21`。
 - AC-2：`git diff -- docs/operations/known-pitfalls.md` → 仅两个 hunk（文件头日期 + §11 规避第 3 条）；第 32/136/198 行与 §11 对照表逐字未动。
 - AC-3：`pnpm format:check` → `All matched files use Prettier code style!`；`python shared/scripts/audit-project.py` → `PASS=9 FAIL=0 WARN=0 SKIP=0`（R8 识别 4 个作业，R9 9 个核心文档链接有效）。
-- CI：以 PR #73 最新 head 结果为准（推送后核验）。
+- CI：交付提交 `b3119d3`（PR #73）的 `install-lint-build` / `audit` / `traceability` / `smoke` 全部通过（run [50837586904](https://github.com/huyanluanyuqaq/shadcn-admin/actions/runs/50837586904)）；本记录提交只改任务单。
 
 **偏差与遗留：**
 
