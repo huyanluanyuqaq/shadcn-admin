@@ -5,7 +5,7 @@
 ## Meta
 
 Task ID: TASK-076
-Status: REVIEW
+Status: DONE
 Owner: executor@session-01a29692
 Risk: high
 Branch: fix/TASK-076-p0-security-hardening
@@ -60,7 +60,7 @@ Updated: 2026-12-21
 
 ## 当前交接
 
-Next action: 主控位：审核 PR #71（Status: REVIEW，AC-1～AC-7 证据见「交付与验证」）
+Next action: 主控位：核对本记录提交仅改任务记录、必需检查仍绿后，以 rebase-merge 合并 PR #71
 Blocked by: 无
 
 ## 审批记录
@@ -104,9 +104,17 @@ Blocked by: 无
 
 **偏差与遗留：**
 
-- AC-1 阈值口径：第 5 次失败即返回 429（达到阈值即拒绝），此后窗口内请求（含正确口令）持续 429。若期望「第 5 次仍 401、第 6 次起 429」，属口径变更，待主控位确认。
+- AC-1 阈值口径已由主控位在 PASS 中确认：「第 5 次失败达阈值即 429」符合 AC-1，无需口径变更。
 - 本机验证使用受管 Node v24（CI 为 Node 22）；构建、测试与 smoke 已在本地通过，最终以 CI 结果为准。
 - `DELETE /api/logs` 未改动，语义保持不变。
+
+## 审核与收口
+
+Verdict: PASS（主控位 2026-12-21 审核通过；AC-1～AC-7 逐条核验通过，无阻断项；N-1/N-2/N-3 为非阻断后续建议）
+阻断项: 无
+收口: 本记录提交仅改任务记录（`Status`→`DONE`、移入 `tasks/done/`、写入判决与验收结果），待主控位核对 diff 与必需检查后以 rebase-merge 合并 PR #71；执行位不合并
+
+**验收结果：** PR #71 head `dfbdf78` 的 `install-lint-build` / `audit` / `traceability` / `smoke` 全绿；主控位独立复跑 audit（PASS=9 FAIL=0）与 traceability（PASS，12 个提交）。
 
 ## 事件记录
 
@@ -118,3 +126,5 @@ Blocked by: 无
 | 2026-12-21 | 主控位 | START | 回复 START：契约冻结，执行位按 AC-1～AC-7 实施 |
 | 2026-12-21 | 执行位 | IMPLEMENTED | 6 个提交实现 AC-1～AC-5：登录限流 / 生产口令 fail-fast / 错误脱敏 / 安全头与 CORS / 日志保留；新增 6 组单测与 smoke 第 20 段 |
 | 2026-12-21 | 执行位 | DELIVERED | 任务目录转 `tasks/review/`（Status: REVIEW），推送 PR #71 并发 [交付] 回执 |
+| 2026-12-21 | 主控位 | PASS | 审核通过：AC-1～AC-7 逐条核验通过，无阻断项；N-1（限流 Map 清理）、N-2（反代后共享限流桶）列为非阻断后续建议；指示执行位做记录提交 |
+| 2026-12-21 | 执行位 | DONE | 记录提交：写入判决、`Status`→`DONE`、移入 `tasks/done/`；待主控位核对后 rebase-merge 合并 PR #71 |
