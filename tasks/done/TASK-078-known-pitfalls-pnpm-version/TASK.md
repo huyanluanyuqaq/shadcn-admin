@@ -5,7 +5,7 @@
 ## Meta
 
 Task ID: TASK-078
-Status: REVIEW
+Status: DONE
 Owner: executor@box-agent-2026-12-22
 Risk: normal
 Branch: docs/TASK-078-known-pitfalls-pnpm-version
@@ -47,7 +47,7 @@ Updated: 2026-12-22
 
 ## 当前交接
 
-Next action: 主控位：审核 PR #74（逐条核验 AC 与 diff）
+Next action: 无（已收口，等待主控位合并 PR #74）
 Blocked by: 无
 
 ## 交付与验证
@@ -55,7 +55,7 @@ Blocked by: 无
 **变更文件：**
 
 - `docs/operations/known-pitfalls.md`（文件头「更新」+ §11「已落地的规避」第 3 条）
-- `tasks/review/TASK-078-known-pitfalls-pnpm-version/TASK.md`（本任务单，由 `tasks/active/` 移入）
+- `tasks/done/TASK-078-known-pitfalls-pnpm-version/TASK.md`（本任务单；交付时在 `tasks/review/`，PASS 后移入 `tasks/done/`）
 
 **验证证据：**
 
@@ -70,9 +70,9 @@ Blocked by: 无
 
 ## 审核与收口
 
-Verdict: 待审核
+Verdict: PASS
 阻断项: 无
-收口: 无
+收口: PR #74；任务单改为 `DONE` 并移入 `tasks/done/`（记录提交只改任务单）
 
 ## 事件记录
 
@@ -84,3 +84,7 @@ Verdict: 待审核
 | 2026-12-22 | 主控位 | START | 核对通过（含更新日期澄清：AC-1 文件头日期按实际实施日写 2026-12-22；条目内容与复核命令不变） |
 | 2026-12-22 | 执行位 | IMPLEMENTED | 修正 `known-pitfalls.md` 两处：文件头 `更新：2026-12-22`；§11 规避第 3 条改为 TASK-045（604017d）起 corepack 锁 `pnpm@12.10.1` + 复核命令；AC-1–AC-3 自检通过 |
 | 2026-12-22 | 执行位 | DELIVERED | 任务单转 REVIEW 并移入 `tasks/review/`；PR #74 标记可审查 |
+| 2026-12-22 | 主控位 | PASS | 审核通过（AC-1–AC-3 逐条核验通过；四项检查全绿；无阻断项） |
+| 2026-12-22 | 执行位 | DONE | 记录提交：写入判决、`Status`→`DONE`、移入 `tasks/done/`；待主控位核对后 rebase-merge 合并 PR #74 |
+
+**未发生事件（不得虚构）：** 主控位 rebase-merge 合并尚未发生（执行位不合并）。
