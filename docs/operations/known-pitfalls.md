@@ -1,6 +1,6 @@
 # 已知坑点与规避方式
 
-> 维护者：Architect · 更新：2026-10-13
+> 维护者：Architect · 更新：2026-12-21
 > 本文记录本项目**实际踩过**的坑，以及已经落到代码/配置里的规避方式。
 > 新增坑点请追加条目，不要删除历史条目（删除会让后来者重复踩坑）。
 
@@ -207,8 +207,8 @@ Error: ERR_PNPM_IGNORED_BUILDS
 2. 构建脚本白名单从 `package.json` 的 `pnpm.onlyBuiltDependencies`
    迁到 `pnpm-workspace.yaml` 的 `allowBuilds` 映射语法
    （pnpm 10 与 12 均接受该写法，已实测）。
-3. `Dockerfile` 本就用 corepack 锁 `pnpm@10.29.3`，且已 `COPY pnpm-workspace.yaml`，
-   无需改动。
+3. `Dockerfile` 自 TASK-045（2026-10-18，提交 604017d「pnpm 统一」）起由 corepack 锁 `pnpm@12.10.1`，且已 `COPY pnpm-workspace.yaml`，
+   无需改动。复核：`grep -n "corepack prepare" Dockerfile` 应输出 `pnpm@12.10.1`。
 
 **排查提示：** 本地复现不了时，用 `npx pnpm@<CI版本> install` 在临时目录复现，
 比在真实项目里改配置安全（不会破坏既有 `node_modules`）。
