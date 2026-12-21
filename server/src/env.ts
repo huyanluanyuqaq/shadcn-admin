@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { resolveLogRetentionDays } from './lib/log-retention.js'
 import { resolveAdminPassword } from './lib/startup-config.js'
 
 /**
@@ -93,6 +94,11 @@ export const config = {
    * 本地 `tsx watch` 同样不会自启（见 docs/operations/backup-restore.md）。
    */
   restoreAutoExit: process.env.RESTORE_AUTO_EXIT !== 'false',
+  /**
+   * 日志保留天数（TASK-076 AC-5）：默认 30；`LOG_RETENTION_DAYS<=0` 禁用清理。
+   * 每日 cron 与启动时各执行一次，只删 `logs` 表的过期行。
+   */
+  logRetentionDays: resolveLogRetentionDays(process.env.LOG_RETENTION_DAYS),
 }
 
 /**

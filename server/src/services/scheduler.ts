@@ -4,7 +4,7 @@ import { db } from '../db/index.js'
 import { subscriptions } from '../db/schema.js'
 import { runBackup } from './backup.js'
 import { runCustomerArchiveScan } from './customer-archive.js'
-import { writeLog } from './logger.js'
+import { writeLog, purgeExpiredLogs } from './logger.js'
 import { runReminderScan } from './reminder-scan.js'
 import { syncOne } from './subscription-sync.js'
 
@@ -14,10 +14,11 @@ import { syncOne } from './subscription-sync.js'
  * - 每条订阅自持 `cronExpr`，逐条注册 job；改库后调用 `reload()` 即生效，无需重启
  * - jitter（C4）：每次触发先随机延迟 0–10 分钟，避免惊群打满上游
  * - 单飞（C6）由 syncOne 内部的 inFlight 集合保证
- * - 另注册两个**每日任务**，与订阅同步解耦：
+ * - 另注册若干**每日任务**，与订阅同步解耦：
  *   - 提醒扫描（到期 / 流量用尽 / 流量阈值穿越通知，TASK-013），默认 09:00，
  *     env `REMINDER_SCAN_CRON` 可调
  *   - 数据库备份（TASK-015），默认 03:00，env `BACKUP_CRON` 可调
+ *   - 日志保留清理（TASK-076），默认 05:00，env `LOG_RETENTION_CRON` 可调
  */
 
 const JITTER_MAX_MS = 10 * 60 * 1000
@@ -91,6 +92,7 @@ export function stop(): void {
   stopReminderScanJob()
   stopBackupJob()
   stopCustomerArchiveJob()
+  stopLogRetentionJob()
 }
 
 // ---------- 提醒扫描（每日，TASK-013） ----------
@@ -229,3 +231,59 @@ export function stopCustomerArchiveJob(): void {
   }
   customerArchiveJob = null
 }
+
+// ---------- 日志保留清理（每日，TASK-076） ----------
+
+/** 日志清理 cron（5 段）；默认每天 05:00（排在 03:00 备份、04:00 归档之后） */
+const LOG_RETENTION_CRON = process.env.LOG_RETENTION_CRON?.trim() || '0 5 * * *'
+
+let logRetentionJob: Cron | null = null
+
+/**
+ * 执行一次过期日志清理（启动时与每日 cron 共用）。
+ *
+ * 只删 `logs` 表过期行；`LOG_RETENTION_DAYS<=0` 时不清空。失败不抛出，
+ * 以免影响启动或后续任务。
+ */
+export function runLogRetention(nowMs = Date.now()): number {
+  try {
+    const { deleted, days } = purgeExpiredLogs(nowMs)
+    if (days <= 0) return 0
+    if (deleted > 0) {
+      void writeLog('info', 'system', `日志清理完成：删除 ${deleted} 条（保留 ${days} 天）`)
+    }
+    return deleted
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err)
+    void writeLog('error', 'system', `日志清理失败：${message}`)
+    console.error('[scheduler] 日志清理失败:', err)
+    return 0
+  }
+}
+
+/** 注册每日日志清理任务（启动时的一次性清理由 index.ts 调用 runLogRetention） */
+export function startLogRetentionJob(): void {
+  stopLogRetentionJob()
+  try {
+    logRetentionJob = new Cron(LOG_RETENTION_CRON, { name: 'log-retention' }, () => {
+      runLogRetention()
+    })
+  } catch (err) {
+    void writeLog('error', 'scheduler', `日志清理 cron 表达式无效：${LOG_RETENTION_CRON}`)
+    console.error(`[scheduler] 日志清理 cron 表达式无效 (${LOG_RETENTION_CRON}):`, err)
+    return
+  }
+  void writeLog('info', 'scheduler', `已注册每日日志清理任务（${LOG_RETENTION_CRON}）`)
+}
+
+/** 停止日志清理任务 */
+export function stopLogRetentionJob(): void {
+  if (!logRetentionJob) return
+  try {
+    logRetentionJob.stop()
+  } catch (err) {
+    console.error('[scheduler] 停止日志清理任务失败:', err)
+  }
+  logRetentionJob = null
+}
+
