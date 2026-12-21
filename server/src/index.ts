@@ -7,9 +7,14 @@ import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 // env 必须在任何读取 process.env 的项目模块之前求值（见 env.ts 头部注释）；
 // 命名导入本身即触发 env.js 求值，无需额外的副作用导入。
-import { config } from './env.js'
+import { config, isProduction } from './env.js'
 import { errorHandler } from './middleware/error.js'
 import { authMiddleware } from './middleware/auth.js'
+import {
+  createCorsOriginMatcher,
+  resolveCorsOrigin,
+  securityHeaders,
+} from './lib/security.js'
 import { authRoutes } from './routes/auth.js'
 import { backupRoutes } from './routes/backups.js'
 import { dashboardRoutes } from './routes/dashboard.js'
@@ -37,8 +42,19 @@ const app = new Hono()
 
 app.onError(errorHandler)
 
-// 开发环境下前端走 Vite dev server（5173），通过 proxy 访问 API，需要跨域
-app.use('/api/*', cors({ origin: process.env.CORS_ORIGIN ?? '*' }))
+// 安全响应头（TASK-076 AC-4）：所有响应统一补齐
+app.use('*', securityHeaders)
+
+// CORS（TASK-076 AC-4）：
+// - 开发环境（Vite :5173 代理 / 本地直连）允许任意来源；
+// - 生产环境未配置 CORS_ORIGIN 时不注册 CORS，响应不再带 Access-Control-Allow-Origin: *；
+// - 配置后仅回显该来源。
+const corsOrigin = resolveCorsOrigin(process.env.CORS_ORIGIN, isProduction)
+if (corsOrigin === '*') {
+  app.use('/api/*', cors({ origin: '*' }))
+} else if (corsOrigin) {
+  app.use('/api/*', cors({ origin: createCorsOriginMatcher(corsOrigin) }))
+}
 
 // —— 无需鉴权 ——
 app.route('/api', healthRoutes)
