@@ -85,24 +85,29 @@ shadcn-admin/
 │   ├── features/           ← 按领域分包（二次开发的主要战场）
 │   │   ├── auth/           ← 登录 UI
 │   │   ├── customers/  plans/  subscriptions/  emails/   ← 业务模块（CRUD 完整范式）
+│   │   ├── backups/        ← 备份与恢复管理（TASK-015 / TASK-050）
+│   │   ├── notifications/  ← 通知中心与渠道配置（Webhook / Telegram / 飞书）
 │   │   ├── dashboard/      ← 图表（Recharts）
-│   │   └── errors/  logs/  settings/
+│   │   └── errors/  logs/
 │   ├── routes/             ← 文件路由
 │   │   ├── (auth)/         ← sign-in
 │   │   ├── (errors)/       ← 401 / 403 / 404 / 500 / 503
-│   │   └── _authenticated/ ← 需登录访问：customers/ plans/ subscriptions/ emails/ settings/ help-center/
+│   │   └── _authenticated/ ← 需登录访问：notifications/ backups/ feishu/ telegram/ webhooks/ logs/ customers/ plans/ subscriptions/ emails/ help-center/ errors/
 │   ├── routeTree.gen.ts    ← **自动生成，禁止手改**
 │   └── test-utils/
 ├── server/                 ← 【新增】Hono 后端（TASK-001）
 │   ├── src/
 │   │   ├── index.ts        # 入口：API 路由 + SPA 静态托管（:3000）
-│   │   ├── routes/         # 按领域：auth / customers / subscriptions / plans / email-bindings / dashboard ...
+│   │   ├── routes/         # 12 个路由文件：auth / backups / dashboard / feishu / health /
+│   │   │                   #   logs / reminders / resources / settings / sync / telegram / webhooks
+│   │   │                   #   （customers / subscriptions / plans / email-bindings 等由
+│   │   │                   #   resources.ts 的通用 CRUD 工厂挂载）
 │   │   ├── db/             # schema.ts, migrate.ts, seed.ts
 │   │   ├── middleware/     # auth (JWT), error handler
 │   │   ├── lib/            # CRUD 工厂等通用能力
 │   │   └── services/       # 业务逻辑（订阅解析、到期计算、通知）
 │   ├── drizzle/            # 迁移 SQL + meta 快照
-│   ├── scripts/            # smoke.ts 端到端冒烟（180 项）
+│   ├── scripts/            # smoke.ts 端到端冒烟（183 项）
 │   └── package.json
 ├── shared/                 ← pnpm 包 @repo/shared（src/：前后端共享类型与 zod schema；dist/ 为编译产物）
 │   ├── src/
@@ -184,11 +189,33 @@ pnpm dev              # 前端 Vite，:5173（已配置 /api 代理到 :3000）
 
 **环境变量：**
 
+> 后端启动时由 `server/src/env.ts` 统一读取；`NODE_ENV=production` 下的 fail-fast 项见下。
+> `docker-compose.yml` 的 `environment` 另含 `NODE_ENV` / `TZ`；完整模板见 `.env.example`。
+
 | 变量 | 默认值 | 说明 |
 |------|--------|------|
-| `DATABASE_URL` | `./data/app.db`（相对 server 工作目录） | SQLite 文件路径 |
+| `DATABASE_URL` | `./data/app.db`（相对 server 工作目录；容器内 `/app/data/app.db`） | SQLite 文件路径 |
 | `PORT` | `3000` | 后端监听端口 |
-| `VITE_API_BASE_URL` | `/api` | 前端 API 前缀 |
+| `NODE_ENV` | —（compose 设为 `production`） | `production` 时启用 fail-fast 与生产 CORS 策略 |
+| `JWT_SECRET` | 非生产 `dev-only-secret-change-me-32chars` | JWT 签名密钥；**生产缺失拒绝启动**（fail-fast） |
+| `ADMIN_USERNAME` | `admin` | 管理员用户名 |
+| `ADMIN_PASSWORD` | 非生产 `admin123` | 管理员口令；**生产缺失/为空拒绝启动**（fail-fast） |
+| `CLIENT_DIST` | `./client/dist`（相对 cwd；容器内 `/app/client/dist`） | 前端构建产物目录 |
+| `ENABLE_SCHEDULER` | `true`（`false` 关闭） | 是否注册内置定时任务（同步 / 提醒 / 备份 / 归档 / 日志清理） |
+| `SYNC_CONCURRENCY` | `5`（1–20） | 订阅同步并发上限 |
+| `TELEGRAM_API_BASE` | `https://api.telegram.org` | Telegram Bot API 基础地址（测试 mock / 自建中转用） |
+| `FEISHU_API_BASE` | `https://open.feishu.cn/open-apis` | 飞书开放平台 API 基础地址（测试 mock / 自建中转用） |
+| `BACKUP_CRON` | `0 3 * * *` | 每日备份 cron（5 段） |
+| `BACKUP_KEEP` | `7` | 备份保留份数，超出删最旧 |
+| `BACKUP_DIR` | `<数据库所在目录>/backups` | 备份目录 |
+| `RESTORE_AUTO_EXIT` | `true`（`false` 只写标记不退出） | 恢复排程后是否退出进程以触发容器重启 |
+| `LOG_RETENTION_DAYS` | `30`（`<=0` 禁用清理） | 日志保留天数 |
+| `CORS_ORIGIN` | 未设置（生产不注册 CORS；开发允许任意来源） | 生产允许的前端来源 |
+| `TZ` | `Asia/Shanghai`（compose） | 容器时区，影响 cron 执行时间 |
+| `VITE_API_BASE_URL` | `/api` | 前端 API 前缀（构建期） |
+
+> 可选调度 cron：`REMINDER_SCAN_CRON`（默认 `0 9 * * *`）、`CUSTOMER_ARCHIVE_CRON`（默认 `0 4 * * *`）、
+> `LOG_RETENTION_CRON`（默认 `0 5 * * *`）；`CUSTOMER_AUTO_ARCHIVE=false` 可停用客户到期归档。
 
 ---
 
@@ -230,7 +257,16 @@ docker build -t subscription-admin:latest .
 ## 8. Deployment Commands
 
 ```bash
-# 当前：Docker Compose 自托管（TASK-005 已落地；netlify.toml 为上游遗留，不再使用）
+# 默认：拉取 DockerHub 已发布镜像（多架构 amd64/arm64）后启动
+# （TASK-005 已落地；netlify.toml 为上游遗留，不再使用）
+docker compose pull && docker compose up -d
+
+# 本地从源码构建：把 docker-compose.yml 的
+#   image: nomorelatenights/subscription-admin:latest
+# 改为
+#   build: .
+#   image: subscription-admin:latest
+# 然后：
 docker compose up -d --build
 ```
 
@@ -361,16 +397,18 @@ docker compose up -d --build
 > 协作流程以 [`docs/agent-collaboration.md`](docs/agent-collaboration.md) 为准；本节只保留本项目的平台门禁与发布口径。
 > 平台事实可能漂移，引用前按 [`docs/operations/github-capability.md`](docs/operations/github-capability.md) §8 复核。
 
-### 14.1 必需检查（分支保护选定这些作业名）
+### 14.1 必需检查与 ci.yml 作业
 
 | 检查名 | 来源工作流 | 类别 | 是否必需 |
 | --- | --- | --- | --- |
 | `install-lint-build` | `.github/workflows/ci.yml` | 静态 / 格式 / 测试 / 构建 | 是 |
 | `audit` | `.github/workflows/ci.yml` | 本地仓库一致性审计（R1–R9） | 是 |
 | `traceability` | `.github/workflows/ci.yml` | 交付可追溯性：PR 内每个提交必须引用真实存在的任务 | 是 |
+| `smoke` | `.github/workflows/ci.yml` | 端到端冒烟（隔离快照库；仅 `pull_request` 触发） | 否（仅上报，未入 `contexts`） |
 
 - 作业名必须与工作流文件完全一致，否则必需检查会一直处于待处理状态；`shared/scripts/audit-project.py` 的 R8 会校验本表。
-- 2026-11-02 记录：分支保护 `contexts` 为上述 3 项，`required_approving_review_count = 0`、`strict = false`、`enforce_admins = true`。逐字段实测见 `docs/operations/github-capability.md` §2 / §3。
+- 2026-11-02 记录：分支保护 `contexts` 为前 3 项，`required_approving_review_count = 0`、`strict = false`、`enforce_admins = true`。逐字段实测见 `docs/operations/github-capability.md` §2 / §3。
+- `smoke` 于 2026-11-04 随 TASK-060 加入 `ci.yml`，仅 `pull_request` 触发。2026-11-02 实测 `contexts` 不含它；2026-12-21 复核 `contexts` 仍为 `["audit", "install-lint-build", "traceability"]`（3 项），`smoke` **不是**必需检查、红灯不阻止合并。平台事实会漂移，引用前按 `docs/operations/github-capability.md` §8 重新实测，不得声称平台已强制。
 - 新增必需检查的顺序不可颠倒：先在默认分支落地作业并确认稳定上报，再加入必需检查；否则所有 PR 会等待一个不存在的作业。
 
 ### 14.2 合并与收口
