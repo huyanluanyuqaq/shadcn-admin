@@ -31,8 +31,10 @@ import { seedAdmin } from './db/seed.js'
 import { restoreOutcome } from './db/index.js'
 import {
   loadFromDatabase,
+  runLogRetention,
   startBackupJob,
   startCustomerArchiveJob,
+  startLogRetentionJob,
   startReminderScanJob,
 } from './services/scheduler.js'
 import { startBindPoller } from './services/telegram.js'
@@ -97,6 +99,9 @@ if (existsSync(config.clientDist)) {
 
 seedAdmin()
 
+// 启动时执行一次过期日志清理（TASK-076 AC-5）：关闭调度器也执行，失败不影响启动
+runLogRetention()
+
 if (config.enableScheduler) {
   const count = loadFromDatabase()
   console.log(`[scheduler] 已注册 ${count} 个订阅同步任务`)
@@ -106,6 +111,8 @@ if (config.enableScheduler) {
   startBackupJob()
   // 每日客户到期自动归档（订阅转未分配，TASK-053；CUSTOMER_AUTO_ARCHIVE=false 可停用）
   startCustomerArchiveJob()
+  // 每日日志保留清理（TASK-076；启动时的一次性清理已在上面执行）
+  startLogRetentionJob()
 }
 
 // Telegram 已启用但未绑定 Chat ID 时，恢复 /start 绑定长轮询（重启不丢绑定流程）
