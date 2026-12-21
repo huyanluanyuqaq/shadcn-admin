@@ -9,7 +9,7 @@ Status: ACTIVE
 Owner: executor@session-01a29692
 Risk: high
 Branch: fix/TASK-076-p0-security-hardening
-PR: 待创建
+PR: #71（Draft）
 Updated: 2026-12-21
 
 ## 任务契约
@@ -81,7 +81,7 @@ Blocked by: 无（等待主控位核对与人类批准）
 
 - 建单：`git switch -c fix/TASK-076-p0-security-hardening origin/main` → 分支基于 `4366158`
 - `python shared/scripts/audit-project.py` → PASS=9 FAIL=0 WARN=0 SKIP=0（建单时）
-- `python scripts/check-traceability.py --base origin/main` → 待填
+- `python scripts/check-traceability.py --base origin/main` → PASS（1 个提交均引用真实任务）
 
 **偏差与遗留：**
 
@@ -98,4 +98,4 @@ Verdict: 待审核
 | 时间 | 角色 | 事件 | 摘要 |
 | ---- | ---- | ---- | ---- |
 | 2026-12-21 | 主控位 | ISSUED | 发出任务契约：补齐 5 项 P0 安全基线缺口（登录限流 / 生产默认口令 / 错误脱敏 / 安全响应头 / 日志保留），不引入新依赖、不做数据库迁移 |
-| 2026-12-21 | 执行位 | CREATED | 核对起点 `origin/main`（`4366158`）与 active/review 均空；建分支 `fix/TASK-076-p0-security-hardening`，创建本任务单（Status: ACTIVE、Risk: high），开 Draft PR，待主控位核对与人类批准 |
+| 2026-12-21 | 执行位 | CREATED | 核对起点 `origin/main`（`4366158`）与 active/review 均空；建分支 `fix/TASK-076-p0-security-hardening`，创建本任务单（Status: ACTIVE、Risk: high），推送并开 Draft PR #71，待主控位核对与人类批准 |
