@@ -5,7 +5,7 @@
 ## Meta
 
 Task ID: TASK-077
-Status: REVIEW
+Status: DONE
 Owner: executor@box-agent-2026-12-21
 Risk: normal
 Branch: docs/TASK-077-doc-drift-fix
@@ -51,7 +51,7 @@ Updated: 2026-12-21
 
 ## 当前交接
 
-Next action: 主控位：审核 PR #72（逐条核验 AC 与 diff）
+Next action: 无（已收口，等待主控位合并 PR #72）
 Blocked by: 无
 
 ## 交付与验证
@@ -63,7 +63,7 @@ Blocked by: 无
 - `docs/operations/github-capability.md`（头部「最后更新」+ §3 补 `smoke` 与 2026-12-21 复核段）
 - `docs/operations/negative-assertion-review.md`（§2 全表日期 + C19/P5 登记 + §3.3 复验记录）
 - `docs/operations/docker-release.md`（仅核对，未改：§1/§3 与 `docker.yml` / compose 一致）
-- `tasks/review/TASK-077-doc-drift-fix/TASK.md`（本任务单，由 `tasks/active/` 移入）
+- `tasks/done/TASK-077-doc-drift-fix/TASK.md`（本任务单；交付时在 `tasks/review/`，PASS 后移入 `tasks/done/`）
 
 **验证证据：**
 
@@ -84,9 +84,9 @@ Blocked by: 无
 
 ## 审核与收口
 
-Verdict: 待审核
+Verdict: PASS（主控位指令：在同一 PR 内做记录提交）
 阻断项: 无
-收口: 无
+收口: PR #72；任务单改为 `DONE` 并移入 `tasks/done/`（记录提交只改任务单）
 
 ## 事件记录
 
@@ -96,3 +96,5 @@ Verdict: 待审核
 | 2026-12-21 | 执行位 | CREATED | 从 `origin/main`（38b727a）建分支并创建任务单；Draft PR #72 |
 | 2026-12-21 | 执行位 | IMPLEMENTED | 完成 5 个文档文件核对/修改；AC-1–AC-7 自检通过 |
 | 2026-12-21 | 执行位 | DELIVERED | 任务单转 REVIEW 并移入 `tasks/review/`；PR #72 标记可审查 |
+| 2026-12-21 | 主控位 | RECORD-REQUEST | 指令执行位在同一 PR 内做记录提交（PASS 后收口） |
+| 2026-12-21 | 执行位 | RECORDED | 任务单改为 DONE 并移入 `tasks/done/`；PR #72 记录提交 |
