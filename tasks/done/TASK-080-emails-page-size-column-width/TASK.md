@@ -5,7 +5,7 @@
 ## Meta
 
 Task ID: TASK-080
-Status: REVIEW
+Status: DONE
 Owner: executor@box-agent-2026-12-24
 Risk: normal
 Branch: feat/TASK-080-emails-page-size-column-width
@@ -52,7 +52,7 @@ Updated: 2026-12-24
 
 ## 当前交接
 
-Next action: 主控位：审核 PR #76（读实际 diff、任务单与验证证据，给出 PASS / FAIL）
+Next action: 主控位：核对本记录提交仅改任务单与状态目录后，以 rebase-merge 合并 PR #76（执行位不合并）
 Blocked by: 无
 
 ## 交付与验证
@@ -81,9 +81,18 @@ Blocked by: 无
 
 ## 审核与收口
 
-Verdict: 待审核
+Verdict: PASS（主控位 2026-12-25 审核通过；AC-1～AC-6 逐条核验通过，无阻断项）
 阻断项: 无
-收口: 无
+收口: PR #76；任务单改为 `DONE` 并移入 `tasks/done/`（记录提交只改任务单与状态目录，不含代码或测试改动）；待主控位核对后以 rebase-merge 合并 PR #76（执行位不合并）
+
+**验收结果：**
+
+- AC-1：`emails-table.tsx` 的 `useTableUrlState` 的 `pagination.defaultPageSize: 10 → 100`；`emails-table.test.tsx`「初始分页为 100 行，并进入列表请求参数」通过（`useEmailBindingsQuery` 收到 `objectContaining({ page: 1, pageSize: 100 })`）。
+- AC-2：同测试「分页组件展示 100，且下拉提供 100 选项」通过（`[data-slot="select-trigger"]` 文本 `100`，展开后 `[data-slot="select-item"]` 含 `100`）。
+- AC-3：`src/routes/_authenticated/emails/index.tsx` 仅 `pageSize` 一行 `.catch(10)` → `.catch(100)`；`grep -n "pageSize"` → 第 7 行 `.catch(100)`；显式 `?pageSize=10` 读取行为未动。
+- AC-4：`emails-columns.tsx` 仅「绑定订阅」列 `meta.className` `'w-44'` → `'w-64'` 一行；测试「列宽为 w-64（不再为 w-44）」通过；单元格 `truncate` 与其它列 `meta` 未动。
+- AC-5：本地门禁全通过——单文件浏览器测试 1 文件 / 3 用例通过；`pnpm lint`、`pnpm format:check`、`pnpm exec tsc -b` 通过；`audit-project.py` PASS=9 FAIL=0 WARN=0 SKIP=0；`check-traceability.py --base origin/main` PASS。
+- AC-6：PR #76 head `a24f94c` 的 `install-lint-build` / `audit` / `traceability` / `smoke` 全 `success`（run 51626042989）；6 个提交 footer 均含 `Refs: TASK-080`；`git diff --name-only origin/main...HEAD` 仅 4 个 File Scope 文件 + 任务单；既有测试未删、未弱化（仅新增文件）。
 
 ## 事件记录
 
@@ -96,3 +105,7 @@ Verdict: 待审核
 | 2026-12-24 | 执行位 | IMPLEMENTED | 4 处改动落地：`defaultPageSize` 10 → 100、`pageSize` `.catch(10)` → `.catch(100)`、列宽 `w-44` → `w-64`、新增 `emails-table.test.tsx`（3 用例）；AC-1–AC-5 自检通过 |
 | 2026-12-24 | 执行位 | DELIVERED | 任务目录移入 `tasks/review/`（Status: REVIEW），推送 PR #76，发 [交付] 回执（自检结果）；等主控位审核 |
 | 2026-12-24 | 执行位 | CI | 记录 PR #76 head `06a64b8` 的 CI 结果：四项检查全绿（run 51619623706），AC-6 勾选 |
+| 2026-12-25 | 主控位 | PASS | 审核通过（AC-1–AC-6 逐条核验通过；四项检查全绿；无阻断项）；指令执行位在同一 PR 内做记录提交 |
+| 2026-12-25 | 执行位 | DONE | 记录提交：写入 PASS 判决与验收结果、`Status`→`DONE`、移入 `tasks/done/`；仅改任务单与状态目录；待主控位核对后 rebase-merge 合并 PR #76 |
+
+**未发生事件（不得虚构）：** 主控位 rebase-merge 合并尚未发生（执行位不合并）。
