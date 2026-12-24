@@ -73,7 +73,7 @@ Blocked by: 无
 - AC-3：`git diff` 对 `src/routes/_authenticated/emails/index.tsx` 仅 `pageSize` 一行 `.catch(10)` → `.catch(100)`；`grep -n "pageSize"` → 该行为 `.catch(100)`；显式 `?pageSize=10` 由 `useTableUrlState` 按数值直接读取，行为不变
 - AC-4：`emails-columns.tsx` 仅 `meta: { className: 'w-44' }` → `'w-64'` 一行；测试「列宽为 w-64（不再为 w-44）」 ✓；单元格 `truncate` 与其它列 `meta` 未动
 - AC-5：`pnpm exec vitest run --browser.headless src/features/emails/components/emails-table.test.tsx` → 1 文件 / 3 用例通过；`pnpm lint` → 退出码 0；`pnpm format:check` → 通过；`pnpm exec tsc -b` → 退出码 0；`python shared/scripts/audit-project.py` → PASS=9 FAIL=0 WARN=0 SKIP=0；`python scripts/check-traceability.py --base origin/main` → PASS
-- AC-6：PR #76 head `06a64b8` 的 `install-lint-build` / `audit` / `traceability` / `smoke` 四项全 `success`（run [51619623706](https://github.com/huyanluanyuqaq/shadcn-admin/actions/runs/51619623706)）；4 个提交 footer 均含 `Refs: TASK-080`；`git diff --name-only origin/main...HEAD` 仅 4 个 File Scope 文件 + 任务单；既有测试未删、未弱化（仅新增文件）
+- AC-6：PR #76 交付 head `06a64b8` 的 `install-lint-build` / `audit` / `traceability` / `smoke` 四项全 `success`（run [51619623706](https://github.com/huyanluanyuqaq/shadcn-admin/actions/runs/51619623706)）；交付时 4 个提交 footer 均含 `Refs: TASK-080`（后续记录提交亦含）；`git diff --name-only origin/main...HEAD` 仅 4 个 File Scope 文件 + 任务单；既有测试未删、未弱化（仅新增文件）
 
 **偏差与遗留：**
 
