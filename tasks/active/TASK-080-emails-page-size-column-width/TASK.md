@@ -9,7 +9,7 @@ Status: ACTIVE
 Owner: executor@box-agent-2026-12-24
 Risk: normal
 Branch: feat/TASK-080-emails-page-size-column-width
-PR: 待创建
+PR: #76
 Updated: 2026-12-24
 
 ## 任务契约
@@ -80,4 +80,5 @@ Verdict: 待审核
 | 时间 | 角色 | 事件 | 摘要 |
 | ---- | ---- | ---- | ---- |
 | 2026-12-24 | 主控位 | ISSUED | 发出 TASK-080 契约（邮箱管理页默认每页 100 行并调整「绑定订阅」列宽） |
-| 2026-12-24 | 执行位 | CREATED | 从 `origin/main`（72bb168）新建分支 `feat/TASK-080-emails-page-size-column-width`，创建本任务单（Status: ACTIVE） |
+| 2026-12-24 | 执行位 | CREATED | 从 `origin/main`（72bb168）新建分支 `feat/TASK-080-emails-page-size-column-width`，创建本任务单（Status: ACTIVE）；Draft PR #76 已创建 |
+| 2026-12-24 | 执行位 | WAITING | 建单回执发出后等待主控位 START；未收到 START 前不实施 |
