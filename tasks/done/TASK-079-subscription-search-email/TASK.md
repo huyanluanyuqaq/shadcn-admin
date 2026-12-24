@@ -5,7 +5,7 @@
 ## Meta
 
 Task ID: TASK-079
-Status: REVIEW
+Status: DONE
 Owner: executor@box-agent-2026-12-24
 Risk: normal
 Branch: feat/TASK-079-subscription-search-email
@@ -30,7 +30,7 @@ Updated: 2026-12-24
 - `subscriptions-table.tsx`（placeholder 维持「搜索订阅名称、地址、客户名称或邮箱…」，已体现邮箱，无需再改文案）——`src/features/subscriptions/components/subscriptions-table.tsx`
 - `subscriptions-table.test.tsx`（placeholder 属性断言维持现值；补充 / 确认 q 防抖用例不改语义）——`src/features/subscriptions/components/subscriptions-table.test.tsx`
 - `smoke.ts`（新增「按邮箱关键字搜索订阅」（含同一邮箱注册不同供应商的两条订阅均命中）与「按不存在关键字返回 0 条」两项；文件头覆盖说明改为 TASK-079 对应口径）——`server/scripts/smoke.ts`
-  - 注（执行位记录，待主控位确认）：REV-1 曾要求增负向项「未绑定客户的订阅（其 `subscriptions.email` 含该邮箱片段）不被客户邮箱关键字命中」，REV-2 的 AC-2 已撤回该负向断言；本单按 REV-2 口径不再纳入该项。
+  - 注（执行位记录，主控位已在 START 报文确认）：REV-1 曾要求增负向项「未绑定客户的订阅（其 `subscriptions.email` 含该邮箱片段）不被客户邮箱关键字命中」，REV-2 的 AC-2 已撤回该负向断言；本单按 REV-2 口径不再纳入该项。
 - `api-contract.md`（q 的匹配字段更新为「订阅名称、订阅地址、订阅邮箱、绑定客户的名称、绑定客户的邮箱（五者 OR 模糊匹配）」）——`docs/technical/api-contract.md`
 - `tasks/active/TASK-079-subscription-search-email/TASK.md`（执行位建单与状态迁移）
 
@@ -54,7 +54,7 @@ crud.ts、server/src/db/**（无 schema / 迁移）、shared/**、api.ts（Subsc
 
 ## 当前交接
 
-Next action: 主控位：审核 PR #75（读实际 diff、任务单与验证证据，给出 PASS / FAIL）
+Next action: 主控位：核对本记录提交仅改任务单与状态目录后，以 rebase-merge 合并 PR #75（执行位不合并）
 Blocked by: 无
 
 ## 交付与验证
@@ -75,7 +75,7 @@ Blocked by: 无
 - AC-3 / AC-4：`pnpm exec vitest run --browser.headless src/features/subscriptions/components/subscriptions-table.test.tsx` → `Test Files 1 passed (1) / Tests 11 passed (11)`；`pnpm lint`（eslint .）→ 退出码 0；`pnpm format:check` → `All matched files use Prettier code style!`；`pnpm exec tsc -b` → 退出码 0；`pnpm --filter server typecheck` → 退出码 0。
 - AC-6：未触碰 `server/data/app.db`（本机不存在）；快照与临时目录均在工作区 scratch `.box-agent/t079-smoke/`（gitignored）下。
 - 其他本地门禁：`git diff --check` → 无输出；`python shared/scripts/audit-project.py` → `PASS=9 FAIL=0 WARN=0 SKIP=0`；`python scripts/check-traceability.py --base origin/main` → PASS。
-- CI：交付提交 `339d51e`（PR #75）的 `install-lint-build` / `audit` / `traceability` / `smoke` 全部通过（run [51599790355](https://github.com/huyanluanyuqaq/shadcn-admin/actions/runs/51599790355)）；`python scripts/check-traceability.py --base origin/main` → PASS（交付时 6 个提交均含 `Refs: TASK-079`）；本记录提交只改任务单。
+- CI：PR #75 交付 head `3da9fdc` 的 `install-lint-build` / `audit` / `traceability` / `smoke` 全部通过（run [51600587084](https://github.com/huyanluanyuqaq/shadcn-admin/actions/runs/51600587084)；上一交付 head `339d51e` 的 run 51599790355 亦全绿）；`python scripts/check-traceability.py --base origin/main` → PASS（交付时 6 个提交均含 `Refs: TASK-079`）；本记录提交只改任务单。
 
 **偏差与遗留：**
 
@@ -85,9 +85,23 @@ Blocked by: 无
 
 ## 审核与收口
 
-Verdict: 待审核
+Verdict: PASS（主控位 2026-12-24 审核通过；AC-1～AC-6 逐条核验通过，无阻断项；N-1 / N-2 为非阻断项）
 阻断项: 无
-收口: 无
+收口: 本记录提交仅改任务单与状态目录（`Status`→`DONE`、`tasks/review/`→`tasks/done/`、写入判决与验收结果、N-2 补正），不含任何代码或测试改动；待主控位核对后以 rebase-merge 合并 PR #75（执行位不合并）
+
+**验收结果：**
+
+- AC-1：`resources.ts` 的 `searchCols` 增加 `subscriptions.email`，`searchCondition` 保持单一 EXISTS 子查询并将客户匹配扩为 `or(like(customers.name), like(customers.email))`，与 `crud.ts` 的 OR 组构成五字段 OR；冒烟新增项全 ✓（同邮箱跨两供应商 A/B + 仅客户邮箱含关键字的 C 共 3 条全部命中、total=3；前置断言确认 name/url/客户名均不含关键字）。
+- AC-2：不存在关键字 total=0；q 与 customerId / poolId / enabled+syncStatus / 排序分页 4 项 AND 叠加均 ✓；基线 193/0 vs 分支 205/0，分支新增 12 项全为 TASK-079 项，无回归；REV-1 负向断言按 REV-2 撤回，未纳入。
+- AC-3：placeholder 属性值为「搜索订阅名称、地址、客户名称或邮箱…」，新增邮箱关键字防抖进入 q 用例，既有用例未删。
+- AC-4：PR #75 最新 head `3da9fdc` 的 install-lint-build（含 `pnpm test` 全量浏览器测试）、audit、traceability、smoke 四项全 green（run 51600587084）；主控位本地复核 prettier --check、eslint、tsc -b、server typecheck 全退出码 0。
+- AC-5：7 个提交 footer 均含 `Refs: TASK-079`；`git diff --stat origin/main..HEAD` 仅 5 个 File Scope 文件 + 任务单；`git status --short` 干净；`check-traceability.py --base origin/main` PASS；`audit-project.py` PASS=9 FAIL=0。
+- AC-6：冒烟使用隔离快照（本机无 E: 盘，改 `.box-agent/t079-smoke/` 已登记偏差），未触碰真实库，调度器保持启用。
+
+**非阻断（主控位）：**
+
+- N-1：主控位本机复跑单文件浏览器测试出现 No QueryClient set 全 11 例失败，系本机 Vite 预构建缓存清理被沙箱拦截导致 `vi.mock('../api')` 未命中（全量 `pnpm test` 同样被缓存删除守卫阻断），与本次 diff 无关；同 head 的 CI install-lint-build 已 `pnpm test` 全绿，接受为环境差异。
+- N-2（已在本记录提交补正）：File Scope 中 `smoke.ts` 的「待主控位确认」注已由主控位在 START 报文确认；CI 记录已从上一交付 head `339d51e`（run 51599790355）改为最终 head `3da9fdc`（run 51600587084）。
 
 ## 事件记录
 
@@ -103,3 +117,7 @@ Verdict: 待审核
 | 2026-12-24 | 主控位 | START | 契约自此刻冻结；要求按 TASK.md 最新内容实施、完成后按 §4.3 转 REVIEW 并发交付回执（自检结果） |
 | 2026-12-24 | 执行位 | IMPLEMENTED | 按 REV-2 五字段 OR 口径实现：`resources.ts` searchCols + EXISTS 内 name/email 的 OR；placeholder 与测试断言；smoke 新增 12 项；api-contract 更新；本地门禁与快照冒烟（205/0，基线 193/0 无回归）均通过 |
 | 2026-12-24 | 执行位 | DELIVERED | 任务目录转 `tasks/review/`（Status: REVIEW），推送 PR #75 并发 [交付] 回执 |
+| 2026-12-24 | 主控位 | PASS | 审核通过（AC-1–AC-6 逐条核验通过；四项检查全绿；无阻断项；N-1 环境差异、N-2 CI 记录补正为非阻断） |
+| 2026-12-24 | 执行位 | DONE | 记录提交：写入 PASS 判决与验收结果、N-2 补正、`Status`→`DONE`、移入 `tasks/done/`；仅改任务单与状态目录；待主控位核对后 rebase-merge 合并 PR #75 |
+
+**未发生事件（不得虚构）：** 主控位 rebase-merge 合并尚未发生（执行位不合并）。
