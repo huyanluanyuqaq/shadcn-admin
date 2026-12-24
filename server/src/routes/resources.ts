@@ -166,9 +166,14 @@ resourceRoutes.route(
     table: subscriptions,
     input: subscriptionInputSchema,
     name: '订阅',
-    searchCols: [subscriptions.name, subscriptions.url],
+    searchCols: [subscriptions.name, subscriptions.url, subscriptions.email],
     // TASK-049：q 额外匹配「绑定客户的名称」——按客户检索是订阅管理的高频入口。
-    // subscriptions.customer_id 可空 ⇒ EXISTS 关联子查询（未绑定客户的订阅天然不命中），
+    // TASK-079：q 的邮箱口径扩为五字段 OR——除 searchCols 里的订阅名称 / 地址 /
+    // 订阅邮箱（subscriptions.email）外，客户匹配同时看 customers.name 与 customers.email：
+    // 业务上邮箱 / 供应商 / 订阅强绑定，匹配两处邮箱可兼容历史或绕过表单产生的不一致数据，
+    // 同一邮箱在多个供应商下的订阅也都能被搜到。
+    // subscriptions.customer_id 可空 ⇒ 单一 EXISTS 关联子查询（未绑定客户的订阅
+    // 不因客户名 / 客户邮箱命中，但可被自身名称 / 地址 / 邮箱命中），
     // 与 searchCols 为 OR 关系；customers 表已在本模块导入。
     searchCondition: (keyword) =>
       exists(
@@ -178,7 +183,10 @@ resourceRoutes.route(
           .where(
             and(
               eq(customers.id, subscriptions.customerId),
-              like(customers.name, `%${keyword}%`)
+              or(
+                like(customers.name, `%${keyword}%`),
+                like(customers.email, `%${keyword}%`)
+              )
             )
           )
       ),

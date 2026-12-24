@@ -205,7 +205,7 @@ export function SubscriptionsTable() {
       <div className='flex items-center justify-between gap-2'>
         <DataTableToolbar
           table={table}
-          searchPlaceholder='搜索订阅名称、地址或客户名称…'
+          searchPlaceholder='搜索订阅名称、地址、客户名称或邮箱…'
           filters={[
             {
               columnId: 'syncStatus',

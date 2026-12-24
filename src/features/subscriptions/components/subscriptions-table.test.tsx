@@ -319,6 +319,7 @@ describe('SubscriptionsTable 默认每页行数', () => {
 
 /**
  * TASK-049：搜索关键字覆盖「绑定客户的名称」。
+ * TASK-079：搜索关键字再覆盖「邮箱」（订阅邮箱 / 绑定客户邮箱，服务端筛选）。
  *
  * 断言口径（框架既有教训）：placeholder 一律读 `input` 的 **属性值**，
  * 不用文本包含匹配——占位文案若与校验提示同文，文本断言会恒真。
@@ -331,7 +332,7 @@ describe('SubscriptionsTable 关键字搜索', () => {
     setupListMocks()
   })
 
-  it('搜索框 placeholder 体现「客户名称」', async () => {
+  it('搜索框 placeholder 体现「客户名称」与「邮箱」', async () => {
     await render(
       <SubscriptionsProvider>
         <SubscriptionsTable />
@@ -341,7 +342,7 @@ describe('SubscriptionsTable 关键字搜索', () => {
     const input = document.querySelector('input[placeholder]')
     expect(input).not.toBeNull()
     expect(input?.getAttribute('placeholder')).toBe(
-      '搜索订阅名称、地址或客户名称…'
+      '搜索订阅名称、地址、客户名称或邮箱…'
     )
   })
 
@@ -359,6 +360,24 @@ describe('SubscriptionsTable 关键字搜索', () => {
     await vi.waitFor(() => {
       expect(useSubscriptionsQuery).toHaveBeenCalledWith(
         expect.objectContaining({ q: '张三' })
+      )
+    })
+  })
+
+  it('输入邮箱关键字防抖后进入 q 参数', async () => {
+    await render(
+      <SubscriptionsProvider>
+        <SubscriptionsTable />
+      </SubscriptionsProvider>
+    )
+
+    const input = document.querySelector<HTMLInputElement>('input[placeholder]')
+    expect(input).not.toBeNull()
+    await userEvent.type(input as HTMLInputElement, 'lookup@example.com')
+
+    await vi.waitFor(() => {
+      expect(useSubscriptionsQuery).toHaveBeenCalledWith(
+        expect.objectContaining({ q: 'lookup@example.com' })
       )
     })
   })

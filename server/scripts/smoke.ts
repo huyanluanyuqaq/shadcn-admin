@@ -16,7 +16,7 @@
  * Telegram 渠道（mock Bot API：配置校验 / /start 自动绑定 / 事件派发 / 测试连接）、
  * 飞书渠道（mock 开放平台 API：配置校验 / 事件派发交互卡片 / 测试连接），
  * 通知归属行（TASK-028：已绑定客户→客户名、仅留邮箱→邮箱、否则该订阅暂未使用）。
- * 订阅 q 搜索扩展（TASK-049：按绑定客户名称搜到订阅 / 不存在的关键字返回 0）。
+ * 订阅 q 搜索扩展（TASK-049：按绑定客户名称搜到订阅 / 不存在的关键字返回 0；TASK-079：q 五字段 OR 新增订阅邮箱 / 绑定客户邮箱匹配、同邮箱跨供应商均命中 / 不存在的邮箱关键字返回 0 / q 与筛选、排序、分页叠加为 AND）。
  * 备份导入与恢复（TASK-050：合法导入 / 三类失败 / 缺表库拒绝 / 恢复前置校验 /
  * 恢复排程与标记 / 导入与下载审计）。
  *
@@ -961,6 +961,243 @@ async function main() {
     '按不存在的关键字搜索订阅返回 0 条（防止搜索条件恒真）',
     byNoMatch.status === 200 && byNoMatch.json?.total === 0,
     byNoMatch.json && { total: byNoMatch.json.total }
+  )
+
+  // —— TASK-079：订阅 q 搜索新增邮箱匹配（五字段 OR）——
+  // q 的匹配范围扩为「订阅名称 / 订阅地址 / 订阅邮箱 / 绑定客户名称 / 绑定客户邮箱」
+  // 五者 OR 模糊匹配。邮箱关键字 mailhit-<suffix> 刻意不出现在任何订阅 name / url、
+  // 客户 name 与供应商名里，命中只能来自 subscriptions.email 或 customers.email。
+  // 口径要点（REV-2）：邮箱 / 供应商 / 订阅强绑定，同一邮箱可注册多个供应商 ⇒
+  // 同邮箱、不同 pool 的两条订阅必须都被搜到；客户邮箱单独命中（订阅邮箱不含关键字）也要算。
+  // 三条订阅均 enabled=false（仅启用状态不影响列表可见性），避免调度器在冒烟窗口内
+  // 触发同步把 syncStatus 从 idle 改掉。
+  const emailKeyword = `mailhit-${suffix}`
+  const emailKeywordEnc = encodeURIComponent(emailKeyword)
+
+  const poolB = await req('/api/subscription-pools', {
+    method: 'POST',
+    token,
+    body: { name: `smoke-pool-b-${suffix}`, url: 'https://example.com/pool-b' },
+  })
+
+  // 客户 A / B：同一邮箱分别注册在两个供应商下（跨供应商不冲突）
+  const mailCustomerA = await req('/api/customers', {
+    method: 'POST',
+    token,
+    body: {
+      name: `smoke-mailcust-a-${suffix}`,
+      email: `${emailKeyword}@example.com`,
+      poolId: pool.json?.id,
+      expireAt: FAR_FUTURE_EXPIRE_AT,
+    },
+  })
+  const mailCustomerB = await req('/api/customers', {
+    method: 'POST',
+    token,
+    body: {
+      name: `smoke-mailcust-b-${suffix}`,
+      email: `${emailKeyword}@example.com`,
+      poolId: poolB.json?.id,
+      expireAt: FAR_FUTURE_EXPIRE_AT,
+    },
+  })
+  // 客户 C：客户邮箱含关键字，但配对订阅自身的 email 不含——命中只能来自 customers.email
+  const mailCustomerC = await req('/api/customers', {
+    method: 'POST',
+    token,
+    body: {
+      name: `smoke-mailcust-c-${suffix}`,
+      email: `other-${emailKeyword}@example.com`,
+      poolId: pool.json?.id,
+      expireAt: FAR_FUTURE_EXPIRE_AT,
+    },
+  })
+  check(
+    'TASK-079 前置：创建邮箱口径客户（同邮箱跨供应商 + 仅客户邮箱含关键字）',
+    poolB.status === 201 &&
+      typeof poolB.json?.id === 'number' &&
+      mailCustomerA.status === 201 &&
+      mailCustomerB.status === 201 &&
+      mailCustomerC.status === 201 &&
+      typeof mailCustomerA.json?.id === 'number' &&
+      typeof mailCustomerB.json?.id === 'number' &&
+      typeof mailCustomerC.json?.id === 'number',
+    {
+      poolB: poolB.status,
+      a: mailCustomerA.status,
+      b: mailCustomerB.status,
+      c: mailCustomerC.status,
+    }
+  )
+
+  const mailSubA = await req('/api/subscriptions', {
+    method: 'POST',
+    token,
+    body: {
+      name: `smoke-mail-sub-a-${suffix}`,
+      url: `https://example.com/mail-sub-a-${suffix}`,
+      email: `${emailKeyword}@example.com`,
+      customerId: mailCustomerA.json?.id,
+      poolId: pool.json?.id,
+      enabled: false,
+    },
+  })
+  const mailSubB = await req('/api/subscriptions', {
+    method: 'POST',
+    token,
+    body: {
+      name: `smoke-mail-sub-b-${suffix}`,
+      url: `https://example.com/mail-sub-b-${suffix}`,
+      // 与 A 同一邮箱、不同供应商（「邮箱可注册多个供应商」的强绑定语义）
+      email: `${emailKeyword}@example.com`,
+      customerId: mailCustomerB.json?.id,
+      poolId: poolB.json?.id,
+      enabled: false,
+    },
+  })
+  const mailSubC = await req('/api/subscriptions', {
+    method: 'POST',
+    token,
+    body: {
+      name: `smoke-mail-sub-c-${suffix}`,
+      url: `https://example.com/mail-sub-c-${suffix}`,
+      // 订阅邮箱本身不含关键字：只能靠绑定客户的邮箱命中
+      email: `plain-c-${suffix}@example.com`,
+      customerId: mailCustomerC.json?.id,
+      poolId: pool.json?.id,
+      enabled: false,
+    },
+  })
+  check(
+    'TASK-079 前置：目标订阅的 name / url 与绑定客户 name 均不含邮箱关键字片段',
+    mailSubA.status === 201 &&
+      mailSubB.status === 201 &&
+      mailSubC.status === 201 &&
+      [mailSubA, mailSubB, mailSubC].every(
+        (s) =>
+          typeof s.json?.id === 'number' &&
+          typeof s.json?.name === 'string' &&
+          !s.json.name.includes(emailKeyword) &&
+          typeof s.json?.url === 'string' &&
+          !s.json.url.includes(emailKeyword)
+      ) &&
+      [mailCustomerA, mailCustomerB, mailCustomerC].every(
+        (c) =>
+          typeof c.json?.name === 'string' && !c.json.name.includes(emailKeyword)
+      ),
+    {
+      a: mailSubA.status,
+      b: mailSubB.status,
+      c: mailSubC.status,
+    }
+  )
+
+  const mailIds = [
+    mailSubA.json?.id,
+    mailSubB.json?.id,
+    mailSubC.json?.id,
+  ] as number[]
+  const byEmail = await req(
+    `/api/subscriptions?q=${emailKeywordEnc}&pageSize=100`,
+    { token }
+  )
+  const byEmailIds: number[] = Array.isArray(byEmail.json?.items)
+    ? byEmail.json.items.map((s: any) => s.id)
+    : []
+  check(
+    '按邮箱关键字搜索订阅（订阅邮箱 / 绑定客户邮箱五字段 OR，同邮箱跨供应商均命中）',
+    byEmail.status === 200 &&
+      mailIds.every((id) => byEmailIds.includes(id)) &&
+      byEmail.json?.total === 3,
+    byEmail.json && { total: byEmail.json.total, ids: byEmailIds }
+  )
+
+  // 负向用例（TASK-079）：OR 条件一旦恒真，症状是「搜索永远返回全表」。
+  const byEmailNoMatch = await req(
+    `/api/subscriptions?q=${encodeURIComponent(`mailhit-nobody-${suffix}`)}`,
+    { token }
+  )
+  check(
+    '按不存在的邮箱关键字搜索订阅返回 0 条（防止 OR 条件恒真）',
+    byEmailNoMatch.status === 200 && byEmailNoMatch.json?.total === 0,
+    byEmailNoMatch.json && { total: byEmailNoMatch.json.total }
+  )
+
+  // q 与各筛选仍为 AND：关键字命中集恰为 {A, B, C}
+  const emailByCustomer = await req(
+    `/api/subscriptions?q=${emailKeywordEnc}&customerId=${mailCustomerA.json?.id}`,
+    { token }
+  )
+  check(
+    '邮箱关键字 + customerId 叠加为 AND（只剩该客户名下的订阅）',
+    emailByCustomer.status === 200 &&
+      emailByCustomer.json?.total === 1 &&
+      emailByCustomer.json?.items?.[0]?.id === mailSubA.json?.id,
+    emailByCustomer.json && { total: emailByCustomer.json.total }
+  )
+
+  const emailByPool = await req(
+    `/api/subscriptions?q=${emailKeywordEnc}&poolId=${poolB.json?.id}`,
+    { token }
+  )
+  check(
+    '邮箱关键字 + poolId 叠加为 AND（跨供应商的另一条单独命中）',
+    emailByPool.status === 200 &&
+      emailByPool.json?.total === 1 &&
+      emailByPool.json?.items?.[0]?.id === mailSubB.json?.id,
+    emailByPool.json && { total: emailByPool.json.total }
+  )
+
+  const emailDisabled = await req(
+    `/api/subscriptions?q=${emailKeywordEnc}&enabled=false`,
+    { token }
+  )
+  const emailEnabled = await req(
+    `/api/subscriptions?q=${emailKeywordEnc}&enabled=true`,
+    { token }
+  )
+  const emailIdle = await req(
+    `/api/subscriptions?q=${emailKeywordEnc}&syncStatus=idle`,
+    { token }
+  )
+  check(
+    '邮箱关键字 + enabled / syncStatus 叠加为 AND',
+    emailDisabled.status === 200 &&
+      emailDisabled.json?.total === 3 &&
+      emailEnabled.status === 200 &&
+      emailEnabled.json?.total === 0 &&
+      emailIdle.status === 200 &&
+      emailIdle.json?.total === 3,
+    {
+      disabled: emailDisabled.json?.total,
+      enabled: emailEnabled.json?.total,
+      idle: emailIdle.json?.total,
+    }
+  )
+
+  // q 与排序 / 分页仍为 AND：total 不随分页变化，两页拼起来恰为排序后的三条
+  const emailPage1 = await req(
+    `/api/subscriptions?q=${emailKeywordEnc}&sortBy=id&sortOrder=asc&page=1&pageSize=2`,
+    { token }
+  )
+  const emailPage2 = await req(
+    `/api/subscriptions?q=${emailKeywordEnc}&sortBy=id&sortOrder=asc&page=2&pageSize=2`,
+    { token }
+  )
+  const pagedIds = [
+    ...(Array.isArray(emailPage1.json?.items) ? emailPage1.json.items : []),
+    ...(Array.isArray(emailPage2.json?.items) ? emailPage2.json.items : []),
+  ].map((s: any) => s.id)
+  check(
+    '邮箱关键字 + 排序 / 分页叠加为 AND（total 稳定，分页切片正确）',
+    emailPage1.status === 200 &&
+      emailPage1.json?.total === 3 &&
+      emailPage1.json?.items?.length === 2 &&
+      emailPage2.status === 200 &&
+      emailPage2.json?.total === 3 &&
+      emailPage2.json?.items?.length === 1 &&
+      pagedIds.join(',') === [...mailIds].sort((a, b) => a - b).join(','),
+    { page1: emailPage1.json?.total, page2: emailPage2.json?.total, pagedIds }
   )
 
   // 邮箱绑定：邮箱 ↔ 订阅（不是邮箱账号，无密码/提供商/客户字段）
@@ -2267,6 +2504,25 @@ async function main() {
     cascadedBinding.status === 404,
     cascadedBinding.status
   )
+
+  for (const [label, path] of [
+    [
+      'TASK-079 邮箱口径客户 A（级联其订阅）',
+      `/api/customers/${mailCustomerA.json?.id}`,
+    ],
+    [
+      'TASK-079 邮箱口径客户 B（级联其订阅）',
+      `/api/customers/${mailCustomerB.json?.id}`,
+    ],
+    [
+      'TASK-079 邮箱口径客户 C（级联其订阅）',
+      `/api/customers/${mailCustomerC.json?.id}`,
+    ],
+    ['TASK-079 第二供应商', `/api/subscription-pools/${poolB.json?.id}`],
+  ] as const) {
+    const del = await req(path, { method: 'DELETE', token })
+    check(`删除${label}`, del.status === 200, del.json)
+  }
 
   for (const [label, path] of [
     ['归档验证用订阅', `/api/subscriptions/${archiveSub.json?.id}`],
