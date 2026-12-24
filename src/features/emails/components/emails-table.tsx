@@ -95,7 +95,7 @@ export function EmailsTable({ search, navigate }: DataTableProps) {
   } = useTableUrlState({
     search,
     navigate,
-    pagination: { defaultPage: 1, defaultPageSize: 10 },
+    pagination: { defaultPage: 1, defaultPageSize: 100 },
     globalFilter: { enabled: false },
     columnFilters: [
       { columnId: 'status', searchKey: 'status', type: 'array' },

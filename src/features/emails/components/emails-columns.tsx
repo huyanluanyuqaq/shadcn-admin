@@ -107,7 +107,7 @@ export function getEmailBindingColumns(
           </div>
         )
       },
-      meta: { className: 'w-44' },
+      meta: { className: 'w-64' },
       enableSorting: false,
     },
     {
