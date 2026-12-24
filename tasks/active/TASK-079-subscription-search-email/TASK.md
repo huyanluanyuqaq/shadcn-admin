@@ -9,7 +9,7 @@ Status: ACTIVE
 Owner: executor@box-agent-2026-12-24
 Risk: normal
 Branch: feat/TASK-079-subscription-search-email
-PR: 待创建
+PR: #75
 Updated: 2026-12-24
 
 ## 任务契约
@@ -74,4 +74,5 @@ Verdict: 待审核
 | 时间 | 角色 | 事件 | 摘要 |
 | ---- | ---- | ---- | ---- |
 | 2026-12-24 | 主控位 | ISSUED | 发出 TASK-079 契约（订阅管理搜索框增加邮箱搜索） |
-| 2026-12-24 | 执行位 | CREATED | 从 `origin/main`（0b608c5）新建分支 `feat/TASK-079-subscription-search-email`，创建本任务单（Status: ACTIVE） |
+| 2026-12-24 | 执行位 | CREATED | 从 `origin/main`（0b608c5）新建分支 `feat/TASK-079-subscription-search-email`，创建本任务单（Status: ACTIVE）；Draft PR #75 已创建 |
+| 2026-12-24 | 执行位 | WAITING | 建单回执发出后等待主控位 START；未收到 START 前不实施 |
