@@ -40,7 +40,7 @@ Updated: 2026-12-24
 - [x] AC-3：路由 search schema 的 `pageSize` 兜底与默认值一致：`src/routes/_authenticated/emails/index.tsx` 中为 `pageSize: z.number().optional().catch(100)`；显式 `?pageSize=10` 的读取行为不变。验证：`git diff` 该文件仅此一处改动 + `grep -n "pageSize"` 显示 `.catch(100)`；期望：一致。
 - [x] AC-4：「绑定订阅」列 `meta.className` 为 `w-64`（不再为 `w-44`），列其余定义与单元格 `truncate` 不变，其它列 `meta` 不变。验证：`emails-columns.tsx` diff + 测试断言 `getEmailBindingColumns(...)` 中 `id === 'subscriptionId'` 的列 `meta.className === 'w-64'`；期望：通过。
 - [x] AC-5：本地门禁全通过：`pnpm exec vitest run --browser.headless src/features/emails/components/emails-table.test.tsx`、`pnpm lint`、`pnpm format:check`、`pnpm exec tsc -b`、`python shared/scripts/audit-project.py`（PASS=9 FAIL=0）、`python scripts/check-traceability.py --base origin/main`（PASS）。期望：全部通过。
-- [ ] AC-6：PR 最新 head 的 CI 四项作业（`install-lint-build` / `audit` / `traceability` / `smoke`）全绿；每个提交 footer 含 `Refs: TASK-080`；`git status --short` 仅含 File Scope 文件与任务档案；既有测试未删除、未弱化。期望：满足。
+- [x] AC-6：PR 最新 head 的 CI 四项作业（`install-lint-build` / `audit` / `traceability` / `smoke`）全绿；每个提交 footer 含 `Refs: TASK-080`；`git status --short` 仅含 File Scope 文件与任务档案；既有测试未删除、未弱化。期望：满足。
 
 **额外约束 / 依赖：**
 
@@ -73,7 +73,7 @@ Blocked by: 无
 - AC-3：`git diff` 对 `src/routes/_authenticated/emails/index.tsx` 仅 `pageSize` 一行 `.catch(10)` → `.catch(100)`；`grep -n "pageSize"` → 该行为 `.catch(100)`；显式 `?pageSize=10` 由 `useTableUrlState` 按数值直接读取，行为不变
 - AC-4：`emails-columns.tsx` 仅 `meta: { className: 'w-44' }` → `'w-64'` 一行；测试「列宽为 w-64（不再为 w-44）」 ✓；单元格 `truncate` 与其它列 `meta` 未动
 - AC-5：`pnpm exec vitest run --browser.headless src/features/emails/components/emails-table.test.tsx` → 1 文件 / 3 用例通过；`pnpm lint` → 退出码 0；`pnpm format:check` → 通过；`pnpm exec tsc -b` → 退出码 0；`python shared/scripts/audit-project.py` → PASS=9 FAIL=0 WARN=0 SKIP=0；`python scripts/check-traceability.py --base origin/main` → PASS
-- AC-6：CI 以 PR #76 最新 head 结果为准（推送后核验，见事件记录）；既有测试未删、未弱化（仅新增文件）
+- AC-6：PR #76 head `06a64b8` 的 `install-lint-build` / `audit` / `traceability` / `smoke` 四项全 `success`（run [51619623706](https://github.com/huyanluanyuqaq/shadcn-admin/actions/runs/51619623706)）；4 个提交 footer 均含 `Refs: TASK-080`；`git diff --name-only origin/main...HEAD` 仅 4 个 File Scope 文件 + 任务单；既有测试未删、未弱化（仅新增文件）
 
 **偏差与遗留：**
 
@@ -95,3 +95,4 @@ Verdict: 待审核
 | 2026-12-24 | 主控位 | START | 契约冻结；要求按 TASK.md 实施、完成后转 `tasks/review/`（Status: REVIEW）并等 CI 全绿后发 [交付] 回执 |
 | 2026-12-24 | 执行位 | IMPLEMENTED | 4 处改动落地：`defaultPageSize` 10 → 100、`pageSize` `.catch(10)` → `.catch(100)`、列宽 `w-44` → `w-64`、新增 `emails-table.test.tsx`（3 用例）；AC-1–AC-5 自检通过 |
 | 2026-12-24 | 执行位 | DELIVERED | 任务目录移入 `tasks/review/`（Status: REVIEW），推送 PR #76，发 [交付] 回执（自检结果）；等主控位审核 |
+| 2026-12-24 | 执行位 | CI | 记录 PR #76 head `06a64b8` 的 CI 结果：四项检查全绿（run 51619623706），AC-6 勾选 |
