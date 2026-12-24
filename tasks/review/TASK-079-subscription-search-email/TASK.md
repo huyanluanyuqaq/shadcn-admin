@@ -44,7 +44,7 @@ crud.ts、server/src/db/**（无 schema / 迁移）、shared/**、api.ts（Subsc
 - [x] AC-2：冒烟新增项「按不存在的关键字搜索订阅返回 0 条」通过（total === 0，防 OR 条件恒真）；且 q 与 customerId / poolId / syncStatus / enabled、排序、分页叠加为 AND，既有冒烟项无回归（失败集与基线逐字相同）。撤回 REV-1 的「未绑定客户不因客户邮箱命中」负向断言。
 - [x] AC-3：subscriptions-table.test.tsx 断言通过——搜索框 input[placeholder] 属性值为「搜索订阅名称、地址、客户名称或邮箱…」；输入邮箱关键字经防抖后 useSubscriptionsQuery 收到 q；既有用例不删不改语义。
 - [x] AC-4：pnpm exec vitest run --browser.headless src/features/subscriptions/components/subscriptions-table.test.tsx 通过；pnpm exec eslint / pnpm exec prettier --check / pnpm exec tsc -b / pnpm --filter server typecheck 通过。
-- [ ] AC-5：PR 最新 head 的 install-lint-build、audit、traceability 全绿，每个提交含 Refs: TASK-079；git status --short 仅含 File Scope 内文件与任务档案自身。
+- [x] AC-5：PR 最新 head 的 install-lint-build、audit、traceability 全绿，每个提交含 Refs: TASK-079；git status --short 仅含 File Scope 内文件与任务档案自身。
 - [x] AC-6：验证只允许用快照库（VACUUM INTO 到 E:/AiData/），禁止向 server/data/app.db 写测试行；冒烟服务端保持调度器启用（不设 ENABLE_SCHEDULER=false）。
 
 **额外约束 / 依赖：**
@@ -75,7 +75,7 @@ Blocked by: 无
 - AC-3 / AC-4：`pnpm exec vitest run --browser.headless src/features/subscriptions/components/subscriptions-table.test.tsx` → `Test Files 1 passed (1) / Tests 11 passed (11)`；`pnpm lint`（eslint .）→ 退出码 0；`pnpm format:check` → `All matched files use Prettier code style!`；`pnpm exec tsc -b` → 退出码 0；`pnpm --filter server typecheck` → 退出码 0。
 - AC-6：未触碰 `server/data/app.db`（本机不存在）；快照与临时目录均在工作区 scratch `.box-agent/t079-smoke/`（gitignored）下。
 - 其他本地门禁：`git diff --check` → 无输出；`python shared/scripts/audit-project.py` → `PASS=9 FAIL=0 WARN=0 SKIP=0`；`python scripts/check-traceability.py --base origin/main` → PASS。
-- CI：以 PR #75 最新 head 结果为准（推送后核验；见事件记录 CI 行）。
+- CI：交付提交 `339d51e`（PR #75）的 `install-lint-build` / `audit` / `traceability` / `smoke` 全部通过（run [51599790355](https://github.com/huyanluanyuqaq/shadcn-admin/actions/runs/51599790355)）；`python scripts/check-traceability.py --base origin/main` → PASS（交付时 6 个提交均含 `Refs: TASK-079`）；本记录提交只改任务单。
 
 **偏差与遗留：**
 
