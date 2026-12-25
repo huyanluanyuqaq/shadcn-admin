@@ -97,17 +97,17 @@ export function getEmailBindingColumns(
       ),
       cell: ({ row }) => {
         const id = row.original.subscriptionId
+        if (id == null) {
+          return <span className='text-muted-foreground'>未绑定</span>
+        }
+        // TASK-081：单元格改用 LongText —— 列宽收窄到 w-40 后，超长订阅名截断可悬浮 / 弹层查看完整文本
         return (
-          <div className='truncate'>
-            {id == null ? (
-              <span className='text-muted-foreground'>未绑定</span>
-            ) : (
-              (maps.subscriptionLabels.get(id) ?? `#${id}`)
-            )}
-          </div>
+          <LongText className='max-w-40'>
+            {maps.subscriptionLabels.get(id) ?? `#${id}`}
+          </LongText>
         )
       },
-      meta: { className: 'w-64' },
+      meta: { className: 'w-40' },
       enableSorting: false,
     },
     {
@@ -126,7 +126,8 @@ export function getEmailBindingColumns(
         }
         const url = maps.subscriptionUrls.get(id)
         return url ? (
-          <LongText className='max-w-56'>{url}</LongText>
+          // TASK-081：列宽收窄到 max-w-40，链接写法与订阅管理页 URL 列（font-mono text-xs）一致
+          <LongText className='max-w-40 font-mono text-xs'>{url}</LongText>
         ) : (
           <span className='text-muted-foreground'>-</span>
         )
