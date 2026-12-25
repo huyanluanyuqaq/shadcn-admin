@@ -9,7 +9,7 @@ Status: ACTIVE
 Owner: executor@box-agent-2026-12-25
 Risk: normal
 Branch: feat/TASK-081-emails-narrow-column-width
-PR: 待创建
+PR: #77
 Updated: 2026-12-25
 
 ## 任务契约
@@ -76,5 +76,5 @@ Verdict: 待审核
 | 时间 | 角色 | 事件 | 摘要 |
 | ---- | ---- | ---- | ---- |
 | 2026-12-25 | 主控位 | ISSUED | 发出 TASK-081 契约（邮箱管理页收窄「绑定订阅」与「订阅链接」列宽） |
-| 2026-12-25 | 执行位 | CREATED | 从 `origin/main`（8fbbe5e）新建分支 `feat/TASK-081-emails-narrow-column-width`，创建本任务单（Status: ACTIVE）；Draft PR 随后创建 |
+| 2026-12-25 | 执行位 | CREATED | 从 `origin/main`（8fbbe5e）新建分支 `feat/TASK-081-emails-narrow-column-width`，创建本任务单（Status: ACTIVE）；Draft PR #77 已创建 |
 | 2026-12-25 | 执行位 | WAITING | 建单回执发出后等待主控位 START；未收到 START 前不实施 |
