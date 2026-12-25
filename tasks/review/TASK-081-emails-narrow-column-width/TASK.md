@@ -37,7 +37,7 @@ Updated: 2026-12-25
 - [x] AC-2：「订阅链接」列 `LongText` 的 className 为 `max-w-40 font-mono text-xs`（不再含 `max-w-56`）；未绑定行仍显示 `-`。验证：`emails-columns.tsx` diff 核对 + 测试断言渲染后该单元格 class 含 `max-w-40` 与 `font-mono text-xs`、不含 `max-w-56`；期望：通过。
 - [x] AC-3：两列宽度合计由 480px 降至 320px（`w-40` / `max-w-40` = 10rem = 160px），单元格仍单行省略、不换行。验证：类名 / 宽度断言通过，且两列定义均保留（`id: 'subscriptionId'`、`id: 'subscriptionUrl'` 仍在列数组中）；期望：符合。
 - [x] AC-4：本地门禁全通过：`pnpm exec vitest run --browser.headless src/features/emails/components/emails-table.test.tsx`、`pnpm lint`、`pnpm format:check`、`pnpm exec tsc -b`、`python shared/scripts/audit-project.py`（PASS=9 FAIL=0）、`python scripts/check-traceability.py --base origin/main`（PASS）。期望：全部通过。
-- [ ] AC-5：PR 最新 head 的 CI 四项作业（`install-lint-build` / `audit` / `traceability` / `smoke`）全绿；每个提交 footer 含 `Refs: TASK-081`；`git status --short` 仅含 File Scope 文件与任务档案。期望：满足。
+- [x] AC-5：PR 最新 head 的 CI 四项作业（`install-lint-build` / `audit` / `traceability` / `smoke`）全绿；每个提交 footer 含 `Refs: TASK-081`；`git status --short` 仅含 File Scope 文件与任务档案。期望：满足。
 
 **额外约束 / 依赖：**
 
@@ -67,7 +67,7 @@ Blocked by: 无
 - `python shared/scripts/audit-project.py` → PASS=9 FAIL=0 WARN=0 SKIP=0
 - `git diff` 核对：`emails-columns.tsx` 仅两列相关改动（w-64→w-40 + LongText；max-w-56→max-w-40 font-mono text-xs）；其它列宽 / 其它文件未改
 - `python scripts/check-traceability.py --base origin/main` → PASS（交付提交均含 `Refs: TASK-081`）
-- AC-5：以 PR #77 最新 head CI 为准（推送后回填）
+- AC-5：PR #77 交付 head `e57b3e4` 的 `install-lint-build` / `audit` / `traceability` / `smoke` 四项全 `success`（run [51798115786](https://github.com/huyanluanyuqaq/shadcn-admin/actions/runs/51798115786)）；交付时 4 个提交 footer 均含 `Refs: TASK-081`（后续记录提交亦含）；`git diff --name-only origin/main...HEAD` 仅 2 个 File Scope 文件 + 任务单；既有 3 用例未删、未弱化
 
 **偏差与遗留：**
 
@@ -89,3 +89,4 @@ Verdict: 待审核
 | 2026-12-25 | 主控位 | START | 契约冻结；要求按 TASK.md 实施、完成后转 `tasks/review/`（Status: REVIEW），CI 全绿后发 [交付] 回执 |
 | 2026-12-25 | 执行位 | IMPLEMENTED | `emails-columns.tsx` 两列收窄（w-40 + LongText；max-w-40 font-mono text-xs）；`emails-table.test.tsx` 列宽断言更新 + 新增 3 用例；本地门禁与单文件 6 用例通过 |
 | 2026-12-25 | 执行位 | DELIVERED | 任务目录移入 `tasks/review/`（Status: REVIEW），推送 PR #77，发 [交付] 回执（自检结果）；等主控位审核 |
+| 2026-12-25 | 执行位 | CI | 记录 PR #77 交付 head `e57b3e4` 的 CI 结果：四项检查全绿（run 51798115786），AC-5 勾选 |
