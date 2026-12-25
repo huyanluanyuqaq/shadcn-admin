@@ -5,7 +5,7 @@
 ## Meta
 
 Task ID: TASK-081
-Status: REVIEW
+Status: DONE
 Owner: executor@box-agent-2026-12-25
 Risk: normal
 Branch: feat/TASK-081-emails-narrow-column-width
@@ -48,7 +48,7 @@ Updated: 2026-12-25
 
 ## 当前交接
 
-Next action: 主控位：审核 PR #77（读实际 diff、任务单与验证证据，给出 PASS / FAIL）
+Next action: 主控位：核对本记录提交仅改任务单与状态目录后，以 rebase-merge 合并 PR #77（执行位不合并）
 Blocked by: 无
 
 ## 交付与验证
@@ -67,7 +67,7 @@ Blocked by: 无
 - `python shared/scripts/audit-project.py` → PASS=9 FAIL=0 WARN=0 SKIP=0
 - `git diff` 核对：`emails-columns.tsx` 仅两列相关改动（w-64→w-40 + LongText；max-w-56→max-w-40 font-mono text-xs）；其它列宽 / 其它文件未改
 - `python scripts/check-traceability.py --base origin/main` → PASS（交付提交均含 `Refs: TASK-081`）
-- AC-5：PR #77 交付 head `e57b3e4` 的 `install-lint-build` / `audit` / `traceability` / `smoke` 四项全 `success`（run [51798115786](https://github.com/huyanluanyuqaq/shadcn-admin/actions/runs/51798115786)）；交付时 4 个提交 footer 均含 `Refs: TASK-081`（后续记录提交亦含）；`git diff --name-only origin/main...HEAD` 仅 2 个 File Scope 文件 + 任务单；既有 3 用例未删、未弱化
+- AC-5：PR #77 交付 head `e57b3e4` 的四项检查全 `success`（run [51798115786](https://github.com/huyanluanyuqaq/shadcn-admin/actions/runs/51798115786)）；最终 head `09fa1e5`（N-1 补记）四项亦全 `success`（run [51798479509](https://github.com/huyanluanyuqaq/shadcn-admin/actions/runs/51798479509)，主控位 `gh pr checks 77` 核实）；交付时 4 个提交 footer 均含 `Refs: TASK-081`（后续记录提交亦含）；`git diff --name-only origin/main...HEAD` 仅 2 个 File Scope 文件 + 任务单；既有 3 用例未删、未弱化
 
 **偏差与遗留：**
 
@@ -75,9 +75,21 @@ Blocked by: 无
 
 ## 审核与收口
 
-Verdict: 待审核
+Verdict: PASS（主控位 2026-12-25 审核通过；AC-1～AC-5 逐条核验通过，无阻断项；N-1 为非阻断项）
 阻断项: 无
-收口: 无
+收口: PR #77；任务单改为 `DONE` 并移入 `tasks/done/`（记录提交只改任务单与状态目录，不含代码或测试改动）；待主控位核对后以 rebase-merge 合并 PR #77（执行位不合并）
+
+**验收结果：**
+
+- AC-1：`emails-columns.tsx` 的「绑定订阅」列 `meta.className` `'w-64'` → `'w-40'`；绑定订阅的单元格改为 `<LongText className='max-w-40'>`，未绑定仍为 `<span>`「未绑定」，名称优先 / 空名回退 URL 口径未动；主控位本地重跑测试 6/6 通过。
+- AC-2：`subscriptionUrl` 列 `LongText` className 为 `max-w-40 font-mono text-xs`，不含 `max-w-56`；未绑定行仍显示 `-`；测试断言通过。
+- AC-3：`w-40` / `max-w-40` 均为 10rem（160px），两列合计 320px（原 480px）；`subscriptionId`、`subscriptionUrl` 两列定义与顺序均保留；测试断言两列均在列数组中。
+- AC-4：主控位本地复跑 `emails-table.test.tsx` 6/6 通过；eslint、prettier --check、tsc -b 退出码 0；`audit-project.py` PASS=9 FAIL=0；`check-traceability.py --base origin/main` PASS（5 个提交）。
+- AC-5：`gh pr checks 77` 显示 head `09fa1e5` 四项检查全通过（run 51798479509）；5 个提交均含 `Refs: TASK-081`；diff 仅 2 个 File Scope 文件 + 任务单；既有 3 个用例未删除 / 未弱化（共 6 个用例）。
+
+**非阻断（主控位）：**
+
+- N-1：AC-5 证据原引用交付 head `e57b3e4` 的 run 51798115786；最终 head `09fa1e5` 的 run 51798479509 已在交付回执中列明并经主控位用 `gh pr checks` 核实全部通过 → 已在本记录提交补记进「验证证据」AC-5 行。
 
 ## 事件记录
 
@@ -90,3 +102,7 @@ Verdict: 待审核
 | 2026-12-25 | 执行位 | IMPLEMENTED | `emails-columns.tsx` 两列收窄（w-40 + LongText；max-w-40 font-mono text-xs）；`emails-table.test.tsx` 列宽断言更新 + 新增 3 用例；本地门禁与单文件 6 用例通过 |
 | 2026-12-25 | 执行位 | DELIVERED | 任务目录移入 `tasks/review/`（Status: REVIEW），推送 PR #77，发 [交付] 回执（自检结果）；等主控位审核 |
 | 2026-12-25 | 执行位 | CI | 记录 PR #77 交付 head `e57b3e4` 的 CI 结果：四项检查全绿（run 51798115786），AC-5 勾选 |
+| 2026-12-25 | 主控位 | PASS | 审核通过（AC-1–AC-5 逐条核验通过；无阻断项；N-1 为非阻断项）；指令执行位做记录提交收口 |
+| 2026-12-25 | 执行位 | DONE | 记录提交：写入 PASS 判决与验收结果、N-1 补记、`Status`→`DONE`、移入 `tasks/done/`；仅改任务单与状态目录；待主控位核对后以 rebase-merge 合并 PR #77 |
+
+**未发生事件（不得虚构）：** 主控位 rebase-merge 合并尚未发生（执行位不合并）。
