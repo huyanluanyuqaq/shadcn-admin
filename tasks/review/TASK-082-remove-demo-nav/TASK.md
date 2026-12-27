@@ -42,7 +42,7 @@ Updated: 2026-12-27
 - [x] AC-4：无未使用文件/导出残留，未用白名单掩盖。验证：`pnpm knip` 退出码 0 且 `knip.config.ts` 零改动。期望：通过。
 - [x] AC-5：文档与实际路由目录同步：`AGENTS.md` §4 `_authenticated/` 行不再列 `help-center/`、`errors/`；`pnpm exec prettier --check AGENTS.md` 通过，`pnpm format:check` 通过。
 - [x] AC-6：本地质量门禁全过（顺序执行）：`pnpm build:shared`、`pnpm lint`、`pnpm knip`、`pnpm format:check`、`pnpm exec prettier --check AGENTS.md`、`pnpm test`（全量浏览器测试，若本机缺 Chromium 先执行 `pnpm test:browser:install`）、`pnpm build`、`python shared/scripts/audit-project.py`（PASS=9 FAIL=0）、`python scripts/check-traceability.py --base origin/main`（PASS）。期望：全部退出码 0。
-- [ ] AC-7：交付时 PR 处于 `REVIEW`（任务单在 `tasks/review/`、`Status: REVIEW`，PR 已标记 Ready for review 非 Draft），PR 最新 head 的必需检查 `install-lint-build`、`audit`、`traceability` 全部 `pass`（同时报告非必需检查 `smoke` 的实际状态），每个提交 footer 含 `Refs: TASK-082`，`git diff --name-only origin/main...HEAD` 仅包含 File Scope 内文件（含任务单移动），工作区干净。
+- [x] AC-7：交付时 PR 处于 `REVIEW`（任务单在 `tasks/review/`、`Status: REVIEW`，PR 已标记 Ready for review 非 Draft），PR 最新 head 的必需检查 `install-lint-build`、`audit`、`traceability` 全部 `pass`（同时报告非必需检查 `smoke` 的实际状态），每个提交 footer 含 `Refs: TASK-082`，`git diff --name-only origin/main...HEAD` 仅包含 File Scope 内文件（含任务单移动），工作区干净。
 
 **额外约束 / 依赖：**
 - 遵循 `AGENTS.md` §10、§13、§14 与 `docs/agent-collaboration.md`；包管理器固定 pnpm，不生成 `package-lock.json` / `yarn.lock`。
@@ -84,12 +84,13 @@ Blocked by: 无
 - `ls src/routes/(errors)/ src/features/errors/` 与路径存在性检查：保留目录各 5 个文件齐全，3 个被删路径均不存在（`DELETED_PATHS_ABSENT_OK`）
 - `python shared/scripts/audit-project.py`：退出码 0，`PASS=9  FAIL=0  WARN=0  SKIP=0`（移入 `tasks/review/` 且 `Status: REVIEW` 后复跑同样 `PASS=9  FAIL=0`）
 - 实现提交 `5a0dadb53cf25382d6c45f34bce034ea5ee9d47f` 已推送远端，footer 含 `Refs: TASK-082`；推送后运行 `python scripts/check-traceability.py --base origin/main`：退出码 0（`[traceability] PASS —— 3 个提交均引用了真实存在的任务`，基线 `origin/main` = `ed326d971fd0012a6704c0603074bf9df7076194`）
-- AC-7 CI 结果：待 PR Ready 后回填最新 head 的必需检查状态
+- AC-7 CI 结果：PR #78 已 `gh pr ready` 标为 Ready for review（`isDraft: false`）；交付提交 `b8d7d4ac8bcca0d8bcd6f44c2a5fc788cf6c2720` 的 CI（run `52050091320`）四项检查全部 `pass`：`install-lint-build`（job `160938828038`，1m33s）、`audit`（job `160938828618`，3s）、`traceability`（job `160938828245`，6s）三项必需检查均 pass，非必需检查 `smoke`（job `160938828285`，19s）亦 pass。本 CI 记录提交推送后，最终 head 的检查结果以该 head 的 GitHub Checks 为准并在交付回执中报告。
+- 范围核对：`git diff --name-only origin/main...HEAD` 仅含本任务 File Scope 内文件（含任务单 `tasks/active/` → `tasks/review/` 移动），未改 `knip.config.ts`、`src/components/ui/**`、`src/routeTree.gen.ts` 以外生成文件或任何非范围文件。
 
 **偏差与遗留：**
 
 - 偏差：无（未越出 File Scope，未改 `knip.config.ts`，未手改 `src/routeTree.gen.ts`，未写验收 PASS 或 DONE）。
-- 遗留：AC-7 所需的 PR Ready for review 与最新 head 的 CI 结果在交付提交推送并触发 CI 后确认回填；旧 `/help-center` 与 `/errors/unauthorized` 等演示 URL 按预期落入根路由 `notFoundComponent`（`src/routes/__root.tsx`）。
+- 遗留：无。旧 `/help-center` 与 `/errors/unauthorized` 等演示 URL 按预期落入根路由 `notFoundComponent`（`src/routes/__root.tsx`）。
 
 ## 审核与收口
 
@@ -106,3 +107,4 @@ Verdict: 待审核
 | 2026-12-27 | 主控位 | START | 主控位核对建单回执与任务单契约一致，回复 START；契约冻结，开始实施 |
 | 2026-12-27 | 执行位 | IMPLEMENTED | 在 File Scope 内完成侧栏「其他」组移除、数据层测试新增、命令面板测试替换（9 个执行用例）、演示路由与 `coming-soon.tsx` 删除、`routeTree.gen.ts` 插件再生成与 `AGENTS.md` 同步；本地门禁全部通过 |
 | 2026-12-27 | 执行位 | DELIVERED | 实现提交推送后将任务单移入 `tasks/review/` 并改 `Status: REVIEW`（`Verdict: 待审核`），交付主控位审核 PR #78（AC-1～AC-6 自检通过，AC-7 待最新 head CI 确认） |
+| 2026-12-27 | 执行位 | VERIFIED | PR #78 标记 Ready for review；交付 head `b8d7d4a` 的 CI 三项必需检查（`install-lint-build`/`audit`/`traceability`）与非必需 `smoke` 全部 pass（run `52050091320`），自检勾选 AC-7 |
