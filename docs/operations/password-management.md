@@ -15,7 +15,8 @@
 ## 启动期口令策略
 
 - 首次建号（库中无管理员）：用 `ADMIN_PASSWORD` 创建管理员账号。
-- `RESET_ADMIN_PASSWORD_ON_START=false`（默认）：库内口令在启动时保持原样；界面改密后，普通重启与备份恢复均延续库内当前口令。
+- 尚未通过界面改密（`auth.password_customized` 未设为 `'true'`）且 `RESET_ADMIN_PASSWORD_ON_START=false`（默认）时，若环境变量 `ADMIN_PASSWORD` 与库内口令不一致，启动时会按 `ADMIN_PASSWORD` 更新库内口令（与改造前的环境变量改密习惯保持兼容）。
+- 已通过界面改密（`auth.password_customized='true'`）且 `RESET_ADMIN_PASSWORD_ON_START=false`（默认）时，库内口令在启动时保持原样：普通重启与备份恢复均延续库内当前口令，不会被 `.env` 覆盖。
 - `RESET_ADMIN_PASSWORD_ON_START=true`：下次启动用当前 `ADMIN_PASSWORD` 覆盖库内管理员口令，用于应急找回。
 - 生产环境 `ADMIN_PASSWORD` 缺失或为空时，服务启动即拒绝（fail-fast）。
 
