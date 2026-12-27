@@ -5,7 +5,7 @@
 ## Meta
 
 Task ID: TASK-083
-Status: REVIEW
+Status: DONE
 Owner: executor@01a2b68b
 Risk: high
 Branch: feat/TASK-083-admin-change-password
@@ -122,7 +122,7 @@ Updated: 2026-12-27
 
 ## 当前交接
 
-Next action: 主控位：审核 REVIEW 交付并给出判决
+Next action: 主控位：核对本记录提交仅改任务单与状态目录且最新 head 必需检查全绿后，以 rebase-merge 合并 PR #79（执行位不合并）
 Blocked by: 无（Verdict 保持待审核，等待主控位二元判决）
 
 ## 交付与验证
@@ -153,9 +153,24 @@ Blocked by: 无（Verdict 保持待审核，等待主控位二元判决）
 
 ## 审核与收口
 
-Verdict: 待审核
+Verdict: PASS（主控位 2026-12-27 第 2 轮复审通过；AC-1～AC-8 逐条核验通过，第 1 轮 B-1～B-3 阻断项全部闭环，无阻断项）
 阻断项: 无
-收口: 无
+收口: PR #79；任务单改为 DONE 并移入 tasks/done/（本记录提交只改任务单与状态目录，不含代码或测试改动）；待主控位核对最后提交 diff 与最新 head 必需检查全绿后执行 rebase-merge（执行位不合并）
+
+**验收结果（主控位）：**
+
+- 人类高风险审批已核实：2026-12-27 人类批准 `approve_high_risk_task_083`（`request_id=decision_84a6bed69c6347bd8fbe36311f35dad9`），覆盖代码实现与 PR 合并；不含生产部署、打 tag、推送镜像或部署机操作授权，本 PR 未部署生产。
+- AC-1：`changePasswordSchema` 边界校验与 `shouldApplyEnvPasswordOnBoot` 全分支实现正确；主控位本地复跑 `password-policy.test.ts` 18/18 通过。
+- AC-2：主控位本地复跑 `pnpm --filter server password-seed-check` → 8 通过 / 0 失败，退出码 0；覆盖首次建号、未改密 env 覆盖兼容、界面改密重启不覆盖、应急开关找回、备份恢复保持新口令、无 `pv` 旧 JWT 拒绝，未触碰 `server/data/app.db`。
+- AC-3：隔离快照库冒烟（CI `smoke` job `SUCCESS` 及执行位隔离实测 217/0）覆盖改密全链路；独立改密限流器 5 次失败 429 与不连坐正常登录分支已由主控位在隔离临时库动态端口真实进程上实测确认（返回序列 `[400, 400, 400, 400, 429]`，第 5 次带 `Retry-After: 900`，限流中登录 200、原 token `/auth/me` 200）。
+- AC-4 / AC-5：对话框三字段 label 关联与眼睛显隐、zod 校验拦截不发请求、原密码错误（400）不登出、成功 toast 并 `logout()` 均符合契约；`ProfileDropdown` 与 `NavUser` 双入口独立状态控制、取消重开清空、与退出对话框不串扰；主控位本地复跑定向测试 27/27 及全量 `pnpm test` 421/421 通过。
+- AC-6：`docker-compose.yml`、`.env.example`、`AGENTS.md` §5、`docs/technical/api-contract.md` 与 `docs/operations/password-management.md` 已与启动覆盖策略、应急找回步骤及 `pv` 失效行为一致（第 1 轮 B-1 失实描述已修正闭环）；`audit-project.py` 实测 `PASS=9 FAIL=0 WARN=0 SKIP=0`（exit 0）。
+- AC-7：`build:shared`、`typecheck:server`、`lint`、`knip`（`knip.config.ts` 零改动）、`format:check`、全量 `test` 421/421、`build`、traceability 主控位复跑全部通过。
+- AC-8：PR #79 `isDraft: false`、`mergeable: MERGEABLE`、`mergeStateStatus: CLEAN`；交付 head `02add147` 三项必需检查（`install-lint-build`、`audit`、`traceability`）及非必需 `smoke` 全部 `SUCCESS`；7 个提交均含 `Refs: TASK-083`；diff 仅 23 个 File Scope 内文件，未改 `server/drizzle/**`、`src/components/ui/**` 或数据库表结构。
+
+**非阻断（主控位）：**
+
+- N-1：PR #79 平台描述中的审计输出已由主控位同步更新为 `PASS=9 WARN=0`（仅平台投影文本更新，未改分支文件与 head）。
 
 ## 事件记录
 
