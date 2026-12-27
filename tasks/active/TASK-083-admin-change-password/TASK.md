@@ -9,7 +9,7 @@ Status: ACTIVE
 Owner: executor@01a2b68b
 Risk: high
 Branch: feat/TASK-083-admin-change-password
-PR: 待创建
+PR: #79
 Updated: 2026-12-27
 
 ## 任务契约
@@ -148,3 +148,4 @@ Verdict: 待审核
 | ---- | ---- | ---- | ---- |
 | 2026-12-27 | 人类 | APPROVED | 高风险审批通过（option_id=approve_high_risk_task_083，request_id=decision_84a6bed69c6347bd8fbe36311f35dad9）：批准实施修改密码、启动覆盖策略调整与 token 版本失效调整；不含生产部署/打 tag 授权 |
 | 2026-12-27 | 主控位 | ISSUED | 发出 TASK-083 高风险任务契约（Risk: high，人类已批准），交外部执行位会话建单 |
+| 2026-12-27 | 执行位 | CREATED | 从 `origin/main`（d0d72ac）新建分支 `feat/TASK-083-admin-change-password`，创建本任务单（Status: ACTIVE，Risk: high，Owner: executor@01a2b68b）；Draft PR #79 已创建，等待主控位核对契约并回复 START |
