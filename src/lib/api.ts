@@ -1,4 +1,5 @@
 import type {
+  ChangePasswordInput,
   ListResult,
   LoginInput,
   LoginResult,
@@ -115,4 +116,9 @@ export const api = {
     }),
   logout: () => request<void>('/auth/logout', { method: 'POST' }),
   me: () => request<{ username: string }>('/auth/me'),
+  changePassword: (input: ChangePasswordInput) =>
+    request<{ changed: boolean }>('/auth/change-password', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
 }

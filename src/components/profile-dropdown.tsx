@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { KeyRound } from 'lucide-react'
 import { useAuth } from '@/context/auth-context'
 import useDialogState from '@/hooks/use-dialog-state'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
@@ -11,9 +13,11 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { SignOutDialog } from '@/components/sign-out-dialog'
+import { ChangePasswordDialog } from '@/features/auth/components/change-password-dialog'
 
 export function ProfileDropdown() {
   const [open, setOpen] = useDialogState()
+  const [changePasswordOpen, setChangePasswordOpen] = useState(false)
   const { username } = useAuth()
 
   return (
@@ -40,6 +44,10 @@ export function ProfileDropdown() {
             </div>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={() => setChangePasswordOpen(true)}>
+            <KeyRound />
+            修改密码
+          </DropdownMenuItem>
           <DropdownMenuItem variant='destructive' onClick={() => setOpen(true)}>
             退出登录
           </DropdownMenuItem>
@@ -47,6 +55,10 @@ export function ProfileDropdown() {
       </DropdownMenu>
 
       <SignOutDialog open={!!open} onOpenChange={setOpen} />
+      <ChangePasswordDialog
+        open={changePasswordOpen}
+        onOpenChange={setChangePasswordOpen}
+      />
     </>
   )
 }

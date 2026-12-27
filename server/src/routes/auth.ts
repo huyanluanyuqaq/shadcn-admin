@@ -2,12 +2,22 @@ import { eq } from 'drizzle-orm'
 import bcrypt from 'bcryptjs'
 import { getConnInfo } from '@hono/node-server/conninfo'
 import { Hono, type Context } from 'hono'
-import { loginInputSchema } from '@repo/shared'
+import { changePasswordSchema, loginInputSchema } from '@repo/shared'
 import { db } from '../db/index.js'
-import { admins } from '../db/schema.js'
+import { admins, settings } from '../db/schema.js'
 import { attemptLogin } from '../lib/login-attempt.js'
 import { createLoginRateLimiter } from '../lib/login-rate-limit.js'
-import { signToken, verifyToken, type AuthPayload } from '../middleware/auth.js'
+import {
+  ADMIN_PASSWORD_CUSTOMIZED_KEY,
+  computePasswordVersion,
+} from '../lib/password-policy.js'
+import {
+  authMiddleware,
+  signToken,
+  verifyStoredPasswordVersion,
+  verifyToken,
+  type AuthPayload,
+} from '../middleware/auth.js'
 import { writeLog } from '../services/logger.js'
 import { publish } from '../services/notifications.js'
 
@@ -18,6 +28,9 @@ export const authRoutes = new Hono<AuthEnv>()
 
 /** 进程内登录失败限流（TASK-076 AC-1；阈值集中定义于 lib/login-rate-limit.ts） */
 const loginRateLimiter = createLoginRateLimiter()
+
+/** 改密专用限流（TASK-083）：与登录限流独立，避免改密输错连坐锁死登录 */
+const changePasswordRateLimiter = createLoginRateLimiter()
 
 /**
  * 来源 IP：优先真实连接地址。
@@ -35,7 +48,7 @@ function clientIp(c: Context<AuthEnv>): string {
   return c.req.header('x-real-ip')?.trim() || 'unknown'
 }
 
-/** 登录：限流检查 → 校验密码 → 签发 JWT */
+/** 登录：限流检查 → 校验密码 → 签发 JWT（含口令版本 pv） */
 authRoutes.post('/login', async (c) => {
   const parsed = loginInputSchema.safeParse(await c.req.json().catch(() => null))
   if (!parsed.success) {
@@ -77,7 +90,11 @@ authRoutes.post('/login', async (c) => {
     return c.json({ error: 'Unauthorized', message: '用户名或密码错误' }, 401)
   }
 
-  const { token, expiresAt } = await signToken(outcome.user.username, outcome.user.id)
+  const { token, expiresAt } = await signToken(
+    outcome.user.username,
+    outcome.user.id,
+    outcome.user.passwordHash
+  )
   return c.json({ token, username: outcome.user.username, expiresAt })
 })
 
@@ -88,11 +105,83 @@ authRoutes.post('/logout', async (c) => {
   return c.body(null, 204)
 })
 
-/** 当前登录者 */
+/**
+ * 修改管理员密码（TASK-083）。
+ *
+ * `authRoutes` 挂载在全局 `authMiddleware` 之前，因此显式挂载路由级中间件。
+ * 原密码错误返回 400（绝不返回 401，避免前端 401 拦截误清空 token 强制登出）。
+ */
+authRoutes.post('/change-password', authMiddleware, async (c) => {
+  const parsed = changePasswordSchema.safeParse(await c.req.json().catch(() => null))
+  if (!parsed.success) {
+    return c.json(
+      { error: 'Bad Request', message: parsed.error.issues[0]?.message ?? '入参校验失败' },
+      400
+    )
+  }
+  const { currentPassword, newPassword } = parsed.data
+  const auth = c.get('auth')
+  const rateKey = `change-password:${clientIp(c)}`
+
+  // 限流检查必须在 bcrypt 校验之前执行
+  const gate = changePasswordRateLimiter.check(rateKey)
+  if (!gate.allowed) {
+    c.header('Retry-After', String(gate.retryAfterSeconds))
+    return c.json(
+      { error: 'Too Many Requests', message: '修改密码失败次数过多，请稍后重试' },
+      429
+    )
+  }
+
+  const id = Number(auth.sub)
+  if (!Number.isInteger(id) || id <= 0) {
+    return c.json({ error: 'Unauthorized', message: '令牌已失效，请重新登录' }, 401)
+  }
+  const user = db.select().from(admins).where(eq(admins.id, id)).get()
+  if (!user || user.username !== auth.username) {
+    return c.json({ error: 'Unauthorized', message: '令牌已失效，请重新登录' }, 401)
+  }
+
+  if (!(await bcrypt.compare(currentPassword, user.passwordHash))) {
+    const after = changePasswordRateLimiter.recordFailure(rateKey)
+    void writeLog('warn', 'auth', `修改密码失败：当前密码不正确（${user.username}）`)
+    if (!after.allowed) {
+      c.header('Retry-After', String(after.retryAfterSeconds))
+      return c.json(
+        { error: 'Too Many Requests', message: '修改密码失败次数过多，请稍后重试' },
+        429
+      )
+    }
+    return c.json({ error: 'Bad Request', message: '当前密码不正确' }, 400)
+  }
+
+  changePasswordRateLimiter.reset(rateKey)
+  const passwordHash = await bcrypt.hash(newPassword, 10)
+  db.transaction((tx) => {
+    tx.update(admins)
+      .set({ passwordHash, updatedAt: new Date() })
+      .where(eq(admins.id, user.id))
+      .run()
+    tx.insert(settings)
+      .values({ key: ADMIN_PASSWORD_CUSTOMIZED_KEY, value: 'true' })
+      .onConflictDoUpdate({
+        target: settings.key,
+        set: { value: 'true', updatedAt: new Date() },
+      })
+      .run()
+  })
+  void writeLog('info', 'auth', `修改管理员密码成功（${user.username}）`)
+  return c.json({ changed: true })
+})
+
+/** 当前登录者（TASK-083：同样核对 pv 与库内当前哈希，改密后旧 token 立即失效） */
 authRoutes.get('/me', async (c) => {
   const header = c.req.header('authorization')
   const token = header?.startsWith('Bearer ') ? header.slice(7) : null
   const payload = token ? await verifyToken(token) : null
   if (!payload) return c.json({ error: 'Unauthorized', message: '令牌无效或已过期' }, 401)
+  if (!(await verifyStoredPasswordVersion(payload, computePasswordVersion))) {
+    return c.json({ error: 'Unauthorized', message: '令牌已失效，请重新登录' }, 401)
+  }
   return c.json({ username: payload.username })
 })

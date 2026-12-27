@@ -40,8 +40,11 @@
 | 方法 | 路径 | 说明 | 鉴权 |
 |------|------|------|------|
 | POST | `/login` | body `LoginInput` → `LoginResult` | 否 |
+| POST | `/change-password` | body `ChangePasswordInput` → `{ changed: true }`；400 原密码错误或格式不合法 / 429 限流 / 401 未登录或旧 token 因改密失效 | 是 |
 | POST | `/logout` | 客户端丢弃 token 即可，服务端返回 204 | 是 |
 | GET | `/me` | `{ username: string }` | 是 |
+
+JWT 携带口令版本声明 `pv`（由当前管理员密码哈希计算）：改密成功后库内哈希变化，改密前签发的所有旧 JWT 立即失效（含 `/api/auth/me` 与全部受保护资源），前端自动退出并跳转登录页。界面改密会写入内部保留键 `auth.password_customized='true'`，该键不接受 `PUT /api/settings` 修改。
 
 ---
 

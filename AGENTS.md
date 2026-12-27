@@ -199,7 +199,8 @@ pnpm dev              # 前端 Vite，:5173（已配置 /api 代理到 :3000）
 | `NODE_ENV` | —（compose 设为 `production`） | `production` 时启用 fail-fast 与生产 CORS 策略 |
 | `JWT_SECRET` | 非生产 `dev-only-secret-change-me-32chars` | JWT 签名密钥；**生产缺失拒绝启动**（fail-fast） |
 | `ADMIN_USERNAME` | `admin` | 管理员用户名 |
-| `ADMIN_PASSWORD` | 非生产 `admin123` | 管理员口令；**生产缺失/为空拒绝启动**（fail-fast） |
+| `ADMIN_PASSWORD` | 非生产 `admin123` | 管理员初始口令；**生产缺失/为空拒绝启动**（fail-fast）；仅首次建号、未通过界面改密或显式应急重置时覆盖库内口令 |
+| `RESET_ADMIN_PASSWORD_ON_START` | `false` | `true` 时下次启动强制用 `ADMIN_PASSWORD` 覆盖库内管理员口令；界面改密后默认 `false` 不覆盖 |
 | `CLIENT_DIST` | `./client/dist`（相对 cwd；容器内 `/app/client/dist`） | 前端构建产物目录 |
 | `ENABLE_SCHEDULER` | `true`（`false` 关闭） | 是否注册内置定时任务（同步 / 提醒 / 备份 / 归档 / 日志清理） |
 | `SYNC_CONCURRENCY` | `5`（1–20） | 订阅同步并发上限 |

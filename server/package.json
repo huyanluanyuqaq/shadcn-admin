@@ -13,6 +13,7 @@
     "smoke": "tsx scripts/smoke.ts",
     "restore-check": "tsx scripts/restore-apply-check.ts",
     "restore-e2e": "tsx scripts/restore-e2e-check.ts",
+    "password-seed-check": "tsx scripts/password-seed-check.ts",
     "retention-check": "tsx scripts/retention-log-check.ts",
     "email-binding-check": "tsx scripts/email-binding-sync-check.ts",
     "email-binding-bundle-check": "tsx scripts/email-binding-bundle-check.ts"

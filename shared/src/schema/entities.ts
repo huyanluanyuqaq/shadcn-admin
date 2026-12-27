@@ -390,6 +390,26 @@ export const loginResultSchema = z.object({
 export type LoginInput = z.infer<typeof loginInputSchema>
 export type LoginResult = z.infer<typeof loginResultSchema>
 
+/** 修改管理员密码入参（TASK-083） */
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, '请输入当前密码'),
+    newPassword: z
+      .string()
+      .min(8, '新密码长度至少为 8 位')
+      .max(72, '新密码长度不能超过 72 个字符'),
+    confirmPassword: z.string().min(1, '请确认新密码'),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: '两次输入的新密码不一致',
+    path: ['confirmPassword'],
+  })
+  .refine((data) => data.newPassword !== data.currentPassword, {
+    message: '新密码不能与当前密码相同',
+    path: ['newPassword'],
+  })
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>
+
 // ---------- 仪表盘 ----------
 
 export const dashboardStatsSchema = z.object({
