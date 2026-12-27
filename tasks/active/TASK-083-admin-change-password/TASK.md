@@ -20,16 +20,17 @@ Updated: 2026-12-27
 **范围（File Scope）：**
 - `shared/src/schema/entities.ts` — 在认证段新增 `changePasswordSchema`（字段 `currentPassword`：`z.string().min(1, '请输入当前密码')`；`newPassword`：`z.string().min(8, '新密码长度至少为 8 位').max(72, '新密码长度不能超过 72 个字符')`；`confirmPassword`：`z.string().min(1, '请确认新密码')`；通过 `.refine` 校验两次新密码一致（错误提示「两次输入的新密码不一致」，path `['confirmPassword']`）以及新密码与当前密码不相同（错误提示「新密码不能与当前密码相同」，path `['newPassword']`））并导出类型 `ChangePasswordInput`（`shared/src/index.ts` 已 `export * from './schema/entities.js'`，无需改 `index.ts`）
 - `server/src/env.ts` — `config` 新增布尔项 `resetAdminPasswordOnStart: process.env.RESET_ADMIN_PASSWORD_ON_START === 'true'`（默认 `false`；只在严格等于 `'true'` 时开启）
-- `server/src/lib/password-policy.ts` — 新建纯函数模块（零项目内依赖、不 import `db` / `logger` / `bcrypt`，便于在 Vitest 浏览器模式下直接测试），导出：
+- `server/src/lib/password-policy.ts` — 新建纯函数模块（零项目内依赖、不 import `db` / `logger` / `bcrypt`、**不得 import `node:crypto` 或任何 `node:` 内置模块**，只用纯 JS，便于在 Vitest 浏览器模式下直接测试），导出：
   - 常量 `ADMIN_PASSWORD_CUSTOMIZED_KEY = 'auth.password_customized'`
   - 纯函数 `shouldApplyEnvPasswordOnBoot(input: { userExists: boolean; passwordMatchesEnv: boolean; customizedFlag: boolean; resetOnStart: boolean }): { action: 'create' | 'update-env' | 'keep' }`：
     - `!userExists` → `create`
     - `userExists && (input.resetOnStart || !input.customizedFlag)` → 若 `passwordMatchesEnv` 为 true 返回 `keep`，否则返回 `update-env`
     - `userExists && input.customizedFlag && !input.resetOnStart` → 恒返回 `keep`（无论 `.env` 的 `ADMIN_PASSWORD` 是否与库中匹配）
+  - 纯函数 `computePasswordVersion(passwordHash: string): string`：必须用纯 JS 实现（不得 import `node:crypto` 或任何 `node:` 内置模块；可直接取 `passwordHash.slice(-16)` 或使用纯 JS 字符串哈希算法转 hex，返回非空定长字符串即可）；由 `server/src/middleware/auth.ts` 与 `server/src/routes/auth.ts` 作为生产代码从 `../lib/password-policy.js` import 使用，确保 knip 不报未使用导出
 - `server/src/db/seed.ts` — 改造 `seedAdmin()` 使用上述 `shouldApplyEnvPasswordOnBoot` 决策：读取 `settings` 表中 `ADMIN_PASSWORD_CUSTOMIZED_KEY` 的值（`'true'` 视为 true，其余视为 false），用 `bcrypt.compareSync(config.adminPassword, existing.passwordHash)` 计算 `passwordMatchesEnv`；`create` 分支照旧插入新管理员并写日志，`update-env` 分支照旧更新 `password_hash` / `updatedAt` 并写日志（当 `resetOnStart=true` 触发覆盖时也写日志，但不打印任何密码明文），`keep` 分支零写入不覆盖；**保留生产环境 `ADMIN_PASSWORD` 缺失/为空仍拒绝启动的现有 `env.ts` fail-fast 行为不变**
 - `server/src/middleware/auth.ts` — JWT 增加口令版本声明 `pv`：
   - `AuthPayload` 扩展 `{ sub: string; username: string; pv: string }`（如既有外部构造 `AuthPayload` 对象处编译报错，允许给 `pv` 设为必填并同步最小范围修正引用，但只允许改 File Scope 内文件）
-  - 新增不导出或导出的内部纯函数 `computePasswordVersion(passwordHash: string): string`：用 Node `crypto` 的 `createHash('sha256').update(passwordHash).digest('hex').slice(0, 16)` 计算
+  - 从 `../lib/password-policy.js` import `computePasswordVersion`（REV-1：纯 JS 实现，不放本文件、不得在纯模块中引入 `node:crypto`）
   - `signToken` 改为 `signToken(username: string, id: number, passwordHash: string)`，JWT claims 增加 `pv: computePasswordVersion(passwordHash)`
   - `verifyToken` 解析 JWT 后除原有校验外，要求 `typeof payload.pv === 'string' && payload.pv.length > 0`，返回 `{ sub, username, pv }`；无 `pv` 的旧 token 一律视为无效返回 `null`（实现改密/升级后强制重新登录）
   - **注意依赖边界**：`authMiddleware` 需要校验 token 的 `pv` 与数据库当前管理员 `password_hash` 是否一致。为避免 `middleware/auth.ts` 静态 import `../db/index.js` 引起不必要的模块耦合/循环风险，允许在 `middleware/auth.ts` 内通过**动态 `await import('../db/index.js')` + `drizzle-orm` 的 `eq` 与 `schema.admins` 查询（或注入查询函数）**完成比对：查 `admins` 中 `id = Number(payload.sub)`（或 `username = payload.username`，优先按 id 查且核对 username 一致）的记录，若记录不存在或 `computePasswordVersion(record.passwordHash) !== payload.pv`，返回 401 `{ error: 'Unauthorized', message: '令牌已失效，请重新登录' }`；比对通过后 `c.set('auth', payload)`
@@ -62,7 +63,7 @@ Updated: 2026-12-27
   5. 改密后的库经 `VACUUM INTO` 备份并恢复/复制到另一临时目录，以「原 `ADMIN_PASSWORD`」启动 → 仍保持备份内的新密码（备份恢复场景不被环境变量覆盖）
   6. 旧版无 `pv` 的 JWT（手工用 `jose` 签一个无 `pv` 的 token）调 `verifyToken` → 返回 `null`
 - `server/package.json` — 仅增加 script：`"password-seed-check": "tsx scripts/password-seed-check.ts"`（不增删任何依赖，不改版本号）
-- 新建 `server/src/lib/password-policy.test.ts` — Vitest 测试（注意本仓库 Vitest 为浏览器模式，本文件不得 import `node:fs`/`node:child_process`/`better-sqlite3` 等 Node 原生模块）：覆盖 `shouldApplyEnvPasswordOnBoot` 全部分支组合（首次创建、未改密匹配 keep、未改密不匹配 update-env、已改密默认 keep 且不受 env 变化影响、已改密但 `resetOnStart=true` 强制 update-env/keep）以及 `changePasswordSchema` 各条校验边界（长度 7/8/72/73、两次不一致、新旧相同、合法通过）和 `computePasswordVersion`（如导出）的稳定性与不同哈希产生不同值
+- 新建 `server/src/lib/password-policy.test.ts` — Vitest 测试（注意本仓库 Vitest 为浏览器模式，本文件不得 import `node:fs`/`node:child_process`/`better-sqlite3` 等 Node 原生模块；**只能**从 `./password-policy.js` 和 `@shared/index` import，**严禁** import `server/src/middleware/auth.ts`，后者含 `node:crypto`/`jose`/数据库动态导入在 Vitest Chromium 浏览器模式下无法加载）：覆盖 `shouldApplyEnvPasswordOnBoot` 全部分支组合（首次创建、未改密匹配 keep、未改密不匹配 update-env、已改密默认 keep 且不受 env 变化影响、已改密但 `resetOnStart=true` 强制 update-env/keep）以及 `changePasswordSchema` 各条校验边界（长度 7/8/72/73、两次不一致、新旧相同、合法通过）和 `computePasswordVersion` 的稳定性与不同哈希产生不同值
 - `src/lib/api.ts` — `api` 对象新增 `changePassword: (input: ChangePasswordInput) => request<{ changed: boolean }>('/auth/change-password', { method: 'POST', body: JSON.stringify(input) })`，并从 `@shared/index` 导入 `ChangePasswordInput` 类型
 - 新建 `src/features/auth/components/change-password-dialog.tsx` — 修改密码对话框组件，Props 为 `{ open: boolean; onOpenChange: (open: boolean) => void }`：
   - 复用 `@/components/ui/dialog`（`Dialog`、`DialogContent`、`DialogHeader`、`DialogTitle`、`DialogDescription`、`DialogFooter`）、`@/components/ui/form`、`@/components/ui/button`、`@/components/password-input`、`sonner` 的 `toast`、`@/lib/api` 的 `api`、`@/context/auth-context` 的 `useAuth`
@@ -111,7 +112,8 @@ Updated: 2026-12-27
 - 遵循 `AGENTS.md` §10、§13、§14 与 `docs/agent-collaboration.md`、`docs/operations/agent-constraints.md`；包管理器固定 pnpm；`shared` 改动后必须先 `pnpm build:shared` 再做服务端类型检查、冒烟或构建（后端消费 `@repo/shared` 的 `dist/`）。
 - **审计 R4 密钥正则防误报（重要）**：`shared/scripts/audit-project.py` 的 R4 会对形如 `password` / `secret` / `token` 后接 `: 'xxx...'`（8 位以上字符串字面量）的代码扫描产生 WARN（如 `password: 'SmokePass123'` 会触发 `hardcoded credential` WARN，使 `audit-project.py` 变 WARN 甚至违规）。因此：
   - 测试与脚本里的测试口令请赋值给变量（如 `const TEST_PASSWORD = ['smoke', suffix, 'Aa'].join('-')` 通过拼接生成，或遵循 `smoke.ts` 已有 `PASSWORD` 变量的来源方式复用环境变量/既有常量），**避免在代码或文档中直接写 `password: '...'`、`secret: '...'`、`token: '...'` 紧跟 8 位以上明文字面量的形式**；提交前务必运行 `python shared/scripts/audit-project.py` 确认 `WARN=0`（当前基线为 `PASS=9 FAIL=0 WARN=0 SKIP=0`）。
-- **Knip 防告警**：`password-policy.ts` 中只导出实际被测试或生产代码 import 的常量/函数/类型（`knip.config.ts` 对 `server/src/lib/*.ts` 无 ignore 豁免）。若导出 `computePasswordVersion` 仅被 `auth.ts` 与 `middleware/auth.ts` 使用或仅测试使用，`knip` 对「仅在测试文件使用的导出」可能报 unused export；最稳妥做法是把 `computePasswordVersion` 定义在 `server/src/middleware/auth.ts` 内部（不导出，或在 `server/src/lib/password-policy.ts` 中定义但让 `middleware/auth.ts` 与 `routes/auth.ts` 都从 `password-policy.ts` 生产代码引用，这样就是生产使用的导出，knip 不会报未使用导出）。`password-policy.test.ts` 再测一遍它的纯函数行为即可。
+- **契约修订记录：REV-1（2026-12-27 主控位发令，随 START 生效）**：`computePasswordVersion(passwordHash: string): string` 必须在纯模块 `server/src/lib/password-policy.ts` 中以纯 JS 实现并导出（禁引 `node:` 内置模块），`server/src/middleware/auth.ts` 与 `server/src/routes/auth.ts` 作为生产代码从 `../lib/password-policy.js` import 使用；`server/src/lib/password-policy.test.ts` 只能从 `./password-policy.js` 与 `@shared/index` import，严禁 import `middleware/auth.ts`；`middleware/auth.ts` 与 `password-seed-check.ts`（Node 脚本）中使用 `node:crypto` 不受限制。
+- **Knip 防告警**：`password-policy.ts` 中只导出实际被测试或生产代码 import 的常量/函数/类型（`knip.config.ts` 对 `server/src/lib/*.ts` 无 ignore 豁免）。按 REV-1，`computePasswordVersion` 在 `password-policy.ts` 中实现并导出，且由 `middleware/auth.ts` 与 `routes/auth.ts` 两处生产代码 import 使用，故不属于未使用导出；`password-policy.test.ts` 再从 `./password-policy.js` 测试其纯函数行为即可。
 - **前端成功登出防二次报错**：改密成功时后端更新 `password_hash` 后，该次请求的旧 JWT 的 `pv` 即刻失效。前端 `logout()` 会先调用 `api.logout()`（`POST /api/auth/logout`，在 `authMiddleware` 之后，因此会收到 401）——`api.ts` 收到 401 会 `tokenStore.clear()` 并派发 `AUTH_EXPIRED_EVENT`（触发 `router.navigate('/sign-in')`），随后 `logout()` 内 `try/catch` 捕获并再次清理状态、`router.navigate('/sign-in', { replace: true })`。此链路不会报错（`auth-context.tsx` 已 `try/catch` 包住 `api.logout()`），实现时保持这一既有 `logout()` 流程即可，**不要**为了让 `/auth/logout` 返回 204 去放宽 `authMiddleware`。
 - 格式化：只对本任务改动的源码/Markdown 明确文件运行 `pnpm exec prettier --write <文件列表>`，不要全仓 `pnpm format` 改写无关文件。
 - 建单后停手等待主控位回复 `START`（即使人类高风险批准已经拿到，主控位仍需先核对分支上 `TASK.md` 契约文本与发令一致后发出 `START`）；收到 `START` 前严禁修改任何代码或契约文档。
@@ -119,8 +121,8 @@ Updated: 2026-12-27
 
 ## 当前交接
 
-Next action: 主控位：核对任务契约并回复 START
-Blocked by: 无（人类高风险审批已于 2026-12-27 取得；待主控位核对建单回执）
+Next action: 执行位：在冻结的 File Scope 内实现 TASK-083，完成 AC-1～AC-8 自测后交付 REVIEW
+Blocked by: 无（契约已随 REV-1 + START 冻结，人类高风险审批已取得）
 
 ## 交付与验证
 
@@ -149,3 +151,5 @@ Verdict: 待审核
 | 2026-12-27 | 人类 | APPROVED | 高风险审批通过（option_id=approve_high_risk_task_083，request_id=decision_84a6bed69c6347bd8fbe36311f35dad9）：批准实施修改密码、启动覆盖策略调整与 token 版本失效调整；不含生产部署/打 tag 授权 |
 | 2026-12-27 | 主控位 | ISSUED | 发出 TASK-083 高风险任务契约（Risk: high，人类已批准），交外部执行位会话建单 |
 | 2026-12-27 | 执行位 | CREATED | 从 `origin/main`（d0d72ac）新建分支 `feat/TASK-083-admin-change-password`，创建本任务单（Status: ACTIVE，Risk: high，Owner: executor@01a2b68b）；Draft PR #79 已创建，等待主控位核对契约并回复 START |
+| 2026-12-27 | 主控位 | REV-1 | 主控位修订 computePasswordVersion 实现边界：放纯模块 password-policy.ts 用纯 JS 实现，测试不 import middleware/auth.ts，消除浏览器模式加载 node:crypto 冲突 |
+| 2026-12-27 | 主控位 | START | 主控位核对远端建单（PR #79）与人类高风险审批记录无误，随 REV-1 回复 START，契约冻结开始实施 |
