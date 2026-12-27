@@ -150,6 +150,7 @@ Blocked by: 无（Verdict 保持待审核，等待主控位二元判决）
 - `server/src/lib/password-policy.test.ts` 按 REV-1 仅从 `./password-policy.js` 与共享入口 import；共享入口采用服务端别名 `@repo/shared`（与 `server/tsconfig.json` 和其余服务端测试一致，指向同一 `@shared/index` 导出），以同时满足 `pnpm typecheck:server` 与 Vitest 浏览器模式。
 - 独立改密限流器 5 次连续失败返回 429 的分支未在共享冒烟中执行（避免污染共享 IP 状态影响 `securityBaseline()`），由 `createLoginRateLimiter()` 既有单元测试覆盖阈值语义，本分支作为残余风险交主控位审阅。
 - 本 PR 未部署生产；人类批准不含生产部署/打 tag/推送镜像/远端部署机操作授权。
+- PR #79 目前仍为 Draft：已授权的 GitHub 连接器无 `draft: false` 更新动作，`gh` CLI 未登录，所选浏览器登录账号 `@magicceshi` 在 PR 页面无「Ready for review」按钮（无写权限），故无法由执行位自行标 Ready；请主控位以仓库 owner 身份点击「Ready for review」或提供相应授权。
 
 ## 审核与收口
 
@@ -167,4 +168,4 @@ Verdict: 待审核
 | 2026-12-27 | 主控位 | REV-1 | 主控位修订 computePasswordVersion 实现边界：放纯模块 password-policy.ts 用纯 JS 实现，测试不 import middleware/auth.ts，消除浏览器模式加载 node:crypto 冲突 |
 | 2026-12-27 | 主控位 | START | 主控位核对远端建单（PR #79）与人类高风险审批记录无误，随 REV-1 回复 START，契约冻结开始实施 |
 | 2026-12-27 | 执行位 | IMPLEMENTED | 在冻结 File Scope 内完成 shared schema、后端纯函数/启动策略/改密接口与 token 版本失效、前端对话框与双入口、配置与文档；REV-1 落实 computePasswordVersion 纯 JS 实现与测试导入边界 |
-| 2026-12-27 | 执行位 | DELIVERED | AC-1～AC-8 自测完成（全量测试 421 通过、隔离 password-seed-check 8/0、隔离 smoke 217/0、质量门禁全过），任务单移入 `tasks/review/` 并改 Status: REVIEW，PR #79 标 Ready for review，交主控位审核 |
+| 2026-12-27 | 执行位 | DELIVERED | AC-1～AC-8 自测完成（全量测试 421 通过、隔离 password-seed-check 8/0、隔离 smoke 217/0、质量门禁全过），任务单移入 `tasks/review/` 并改 Status: REVIEW，PR #79 body 已更新，交主控位审核；PR 仍为 Draft，待主控位/授权端执行 Ready for review |
