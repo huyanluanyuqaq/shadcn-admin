@@ -5,7 +5,7 @@
 ## Meta
 
 Task ID: TASK-082
-Status: REVIEW
+Status: DONE
 Owner: executor@subagent-TASK-082
 Risk: normal
 Branch: refactor/TASK-082-remove-demo-nav
@@ -53,7 +53,7 @@ Updated: 2026-12-27
 
 ## 当前交接
 
-Next action: 主控位：审核 PR #78（AC-1～AC-7 逐条核验）
+Next action: 主控位：核对本记录提交仅改任务单与状态目录且必需检查全绿后，以 rebase-merge 合并 PR #78（执行位不合并）
 Blocked by: 无
 
 ## 交付与验证
@@ -94,9 +94,19 @@ Blocked by: 无
 
 ## 审核与收口
 
-Verdict: 待审核
+Verdict: PASS（主控位 2026-12-27 审核通过；AC-1～AC-7 逐条核验通过，无阻断项）
 阻断项: 无
-收口: 无
+收口: PR #78；任务单改为 DONE 并移入 tasks/done/（记录提交只改任务单与状态目录，不含代码或测试改动）；待主控位核对后以 rebase-merge 合并 PR #78（执行位不合并）
+
+**验收结果：**
+
+- AC-1：`src/components/layout/data/sidebar-data.ts` 已删除整个「其他」`navGroup` 与 7 个未用 lucide 导入；`navGroups` 仅为「概览」「业务管理」「系统」，11 个一级菜单项及 URL 顺序未变。
+- AC-2：主控位本地复跑 `pnpm exec vitest run --browser.headless src/components/layout/data/sidebar-data.test.ts src/context/search-provider.test.tsx` → 2 个文件 12 个用例全部通过（`search-provider.test.tsx` 9 个执行用例 ≥ 7）；新增断言直接覆盖命令面板不出现「错误示例」「帮助中心」及「系统备份」导航关闭面板。
+- AC-3：`src/routes/_authenticated/help-center/index.tsx`、`src/routes/_authenticated/errors/$error.tsx`、`src/components/coming-soon.tsx` 均已删除；`src/routes/(errors)/` 5 个路由与 `src/features/errors/` 5 个组件全部保留；`src/routeTree.gen.ts` diff 仅纯删除上述两路由相关 44 行、无手改痕迹。
+- AC-4：主控位复跑 `pnpm knip` 退出码 0，`knip.config.ts` 不在 diff 中（零改动）。
+- AC-5：`AGENTS.md` diff 仅 §4 `_authenticated/` 一行去掉 `help-center/`、`errors/`；`pnpm format:check` 与 `prettier --check AGENTS.md` 复跑退出码 0。
+- AC-6：主控位本地复跑 `pnpm test` → 35 个测试文件 / 394 个用例全部通过（退出码 0）；`pnpm build` 退出码 0；`pnpm lint`、`pnpm knip` 退出码 0；`python shared/scripts/audit-project.py` → `PASS=9 FAIL=0`；`python scripts/check-traceability.py --base origin/main` → PASS。
+- AC-7：主控位以 `gh pr view 78 --json ...` 核实 head `46480fefbd55def818efea5afc60ba28b8b41902` `isDraft=false`、`mergeStateStatus=CLEAN`，`install-lint-build`（job 160939672455）、`audit`（job 160939672470）、`traceability`（job 160939672152）三项必需检查及非必需 `smoke`（job 160939672423）全部 `SUCCESS`（run 52050346816）；5 个提交 footer 均含 `Refs: TASK-082`；diff 仅 9 个文件，全部在 File Scope 内。
 
 ## 事件记录
 
@@ -108,3 +118,4 @@ Verdict: 待审核
 | 2026-12-27 | 执行位 | IMPLEMENTED | 在 File Scope 内完成侧栏「其他」组移除、数据层测试新增、命令面板测试替换（9 个执行用例）、演示路由与 `coming-soon.tsx` 删除、`routeTree.gen.ts` 插件再生成与 `AGENTS.md` 同步；本地门禁全部通过 |
 | 2026-12-27 | 执行位 | DELIVERED | 实现提交推送后将任务单移入 `tasks/review/` 并改 `Status: REVIEW`（`Verdict: 待审核`），交付主控位审核 PR #78（AC-1～AC-6 自检通过，AC-7 待最新 head CI 确认） |
 | 2026-12-27 | 执行位 | VERIFIED | PR #78 标记 Ready for review；交付 head `b8d7d4a` 的 CI 三项必需检查（`install-lint-build`/`audit`/`traceability`）与非必需 `smoke` 全部 pass（run `52050091320`），自检勾选 AC-7 |
+| 2026-12-27 | 主控位 | PASS | 主控位独立复核 AC-1～AC-7（本地复跑 394 用例全过、build/门禁/审计全过，远端 head 46480fe CI 四项全绿）后给出 PASS；指令执行位做记录提交收口 |
