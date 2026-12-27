@@ -3587,6 +3587,9 @@ async function main() {
   // 19. 备份导入与恢复（TASK-050）
   await backupImportAndRestore(token)
 
+  // 19b. 修改密码（TASK-083）：必须在 securityBaseline() 之前执行
+  await changePasswordSmoke(token)
+
   // 20. 安全基线（TASK-076）：响应头 / 开发态 CORS / 登录限流
   await securityBaseline()
 
@@ -3651,6 +3654,185 @@ async function securityBaseline(): Promise<void> {
     '限流窗口内正确口令也被拒绝（429 + Retry-After）',
     blocked.status === 429 && Number(blocked.headers.get('retry-after')) > 0,
     { status: blocked.status, retryAfter: blocked.headers.get('retry-after') }
+  )
+}
+
+/**
+ * TASK-083 修改密码冒烟段落。
+ *
+ * 必须插在 `securityBaseline()` 之前：后者会把来源 IP 登录失败计数打满导致 15 分钟 429。
+ * 段落末尾把密码改回原始 `PASSWORD`，保证后续断言与清理不受影响。
+ */
+async function changePasswordSmoke(token: string): Promise<void> {
+  console.log('\n[19b] 管理员修改密码（TASK-083）')
+  const tempPassword = ['SmokePass', suffix, 'Aa'].join('#')
+  const wrongCurrent = ['WrongCurrent', suffix, 'Aa'].join('#')
+
+  // 1. 未登录 → 401
+  const noAuth = await req('/api/auth/change-password', {
+    method: 'POST',
+    body: {
+      currentPassword: PASSWORD,
+      newPassword: tempPassword,
+      confirmPassword: tempPassword,
+    },
+  })
+  check('19b.1 未带 token 调 change-password → 401', noAuth.status === 401, noAuth.json)
+
+  // 2. schema 层拦截（不计改密限流失败）
+  const schemaCases = [
+    {
+      name: '两次新密码不一致',
+      body: {
+        currentPassword: PASSWORD,
+        newPassword: tempPassword,
+        confirmPassword: ['OtherPass', suffix, 'Aa'].join('#'),
+      },
+    },
+    {
+      name: '新密码不足 8 位',
+      body: { currentPassword: PASSWORD, newPassword: 'short', confirmPassword: 'short' },
+    },
+    {
+      name: '新旧密码相同',
+      body: {
+        currentPassword: PASSWORD,
+        newPassword: PASSWORD,
+        confirmPassword: PASSWORD,
+      },
+    },
+  ]
+  for (const item of schemaCases) {
+    const res = await req('/api/auth/change-password', {
+      method: 'POST',
+      token,
+      body: item.body,
+    })
+    check(`19b.2 ${item.name} → 400`, res.status === 400, res.json)
+  }
+
+  // 3. 当前密码错误 → 400（绝不 401），且原 token 仍可用
+  const wrong = await req('/api/auth/change-password', {
+    method: 'POST',
+    token,
+    body: {
+      currentPassword: wrongCurrent,
+      newPassword: tempPassword,
+      confirmPassword: tempPassword,
+    },
+  })
+  check(
+    '19b.3 当前密码不正确 → 400（非 401）',
+    wrong.status === 400 && wrong.json?.message === '当前密码不正确',
+    wrong.json
+  )
+  const meAfterWrong = await req('/api/auth/me', { token })
+  check(
+    '19b.4 错误原密码后原 token 调 /auth/me 仍 200',
+    meAfterWrong.status === 200 && meAfterWrong.json?.username === USERNAME,
+    meAfterWrong.json
+  )
+
+  // 4. 通用设置接口不得篡改内部保留键
+  const settingsBlocked = await req('/api/settings', {
+    method: 'PUT',
+    token,
+    body: [{ key: 'auth.password_customized', value: 'false' }],
+  })
+  const settingsAfter = await req('/api/settings', { token })
+  const tampered: unknown[] = Array.isArray(settingsAfter.json)
+    ? settingsAfter.json.filter(
+        (i: { key?: string; value?: string }) =>
+          i.key === 'auth.password_customized' && i.value === 'false'
+      )
+    : []
+  check(
+    '19b.5 PUT /api/settings 修改 auth.password_customized → 400 且未写入',
+    settingsBlocked.status === 400 && tampered.length === 0,
+    { status: settingsBlocked.status, tampered }
+  )
+
+  // 5. 正确改密 → 200 + 审计日志不含明文
+  const changed = await req('/api/auth/change-password', {
+    method: 'POST',
+    token,
+    body: {
+      currentPassword: PASSWORD,
+      newPassword: tempPassword,
+      confirmPassword: tempPassword,
+    },
+  })
+  check(
+    '19b.6 正确原密码 + 新密码 → 200 { changed: true }',
+    changed.status === 200 && changed.json?.changed === true,
+    changed.json
+  )
+  // 6. 改密后旧 token 在 /auth/me 与 /api/backups 两条路径均失效
+  const oldMe = await req('/api/auth/me', { token })
+  const oldBackups = await req('/api/backups', { token })
+  check(
+    '19b.7 旧 token 访问 /auth/me 与 /api/backups 均 401',
+    oldMe.status === 401 && oldBackups.status === 401,
+    { me: oldMe.status, backups: oldBackups.status }
+  )
+
+  // 7. 旧密码登录 401；新密码登录 200
+  const oldLogin = await req('/api/auth/login', {
+    method: 'POST',
+    body: { username: USERNAME, password: PASSWORD },
+  })
+  const newLogin = await req('/api/auth/login', {
+    method: 'POST',
+    body: { username: USERNAME, password: tempPassword },
+  })
+  const newToken: string | undefined = newLogin.json?.token
+  check(
+    '19b.8 旧密码登录 401、新密码登录 200',
+    oldLogin.status === 401 && newLogin.status === 200 && typeof newToken === 'string',
+    { old: oldLogin.status, next: newLogin.status }
+  )
+  if (!newToken) return
+
+  const authLogsWithNew = await req('/api/logs?module=auth&page=1&pageSize=20', {
+    token: newToken,
+  })
+  const messages: string[] = (authLogsWithNew.json?.items ?? []).map(
+    (i: { message?: string }) => i.message ?? ''
+  )
+  check(
+    '19b.9 审计日志含「修改管理员密码成功」且不含明文密码',
+    messages.some((m) => m.includes('修改管理员密码成功')) &&
+      messages.every((m) => !m.includes(tempPassword)),
+    messages.filter((m) => m.includes('密码'))
+  )
+
+  // 8. 用新 token 改回原始 PASSWORD，恢复现场；内部标志仍为 true
+  const restored = await req('/api/auth/change-password', {
+    method: 'POST',
+    token: newToken,
+    body: {
+      currentPassword: tempPassword,
+      newPassword: PASSWORD,
+      confirmPassword: PASSWORD,
+    },
+  })
+  // 改回原始口令后 newToken 的 pv 随之失效，需重新登录取新令牌查询设置
+  const finalLogin = await req('/api/auth/login', {
+    method: 'POST',
+    body: { username: USERNAME, password: PASSWORD },
+  })
+  const finalSettings = await req('/api/settings', { token: finalLogin.json?.token })
+  const customized: unknown = Array.isArray(finalSettings.json)
+    ? finalSettings.json.find(
+        (i: { key?: string }) => i.key === 'auth.password_customized'
+      )?.value
+    : undefined
+  check(
+    '19b.10 改回原始口令 200 且 auth.password_customized 仍为 true',
+    restored.status === 200 &&
+      restored.json?.changed === true &&
+      customized === 'true',
+    { status: restored.status, customized }
   )
 }
 

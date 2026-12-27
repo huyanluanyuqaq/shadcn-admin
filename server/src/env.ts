@@ -65,6 +65,11 @@ export const config = {
     nodeEnv: process.env.NODE_ENV,
     adminPassword: process.env.ADMIN_PASSWORD,
   }),
+  /**
+   * 应急找回开关（TASK-083）：仅严格等于 `'true'` 时开启，
+   * 下次启动强制用 `ADMIN_PASSWORD` 覆盖库内管理员口令。
+   */
+  resetAdminPasswordOnStart: process.env.RESET_ADMIN_PASSWORD_ON_START === 'true',
   /** 前端构建产物目录；容器内 cwd 为 /app，故默认 /app/client/dist */
   clientDist: process.env.CLIENT_DIST ?? resolve(process.cwd(), 'client', 'dist'),
   /** 是否在启动时自动注册订阅同步任务 */
