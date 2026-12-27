@@ -92,7 +92,7 @@ shadcn-admin/
 │   ├── routes/             ← 文件路由
 │   │   ├── (auth)/         ← sign-in
 │   │   ├── (errors)/       ← 401 / 403 / 404 / 500 / 503
-│   │   └── _authenticated/ ← 需登录访问：notifications/ backups/ feishu/ telegram/ webhooks/ logs/ customers/ plans/ subscriptions/ emails/ help-center/ errors/
+│   │   └── _authenticated/ ← 需登录访问：notifications/ backups/ feishu/ telegram/ webhooks/ logs/ customers/ plans/ subscriptions/ emails/
 │   ├── routeTree.gen.ts    ← **自动生成，禁止手改**
 │   └── test-utils/
 ├── server/                 ← 【新增】Hono 后端（TASK-001）
