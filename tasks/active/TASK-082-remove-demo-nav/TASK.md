@@ -9,7 +9,7 @@ Status: ACTIVE
 Owner: executor@subagent-TASK-082
 Risk: normal
 Branch: refactor/TASK-082-remove-demo-nav
-PR: 待创建
+PR: #78
 Updated: 2026-12-27
 
 ## 任务契约
@@ -81,4 +81,4 @@ Verdict: 待审核
 | 时间 | 角色 | 事件 | 摘要 |
 | ---- | ---- | ---- | ---- |
 | 2026-12-27 | 主控位 | ISSUED | 发出 TASK-082 契约（移除侧栏错误示例与帮助中心） |
-| 2026-12-27 | 执行位 | CREATED | 从 `origin/main`（ed326d9）新建分支 `refactor/TASK-082-remove-demo-nav`，创建本任务单（Status: ACTIVE），等待主控位 START |
+| 2026-12-27 | 执行位 | CREATED | 从 `origin/main`（ed326d9）新建分支 `refactor/TASK-082-remove-demo-nav`，创建本任务单（Status: ACTIVE）；Draft PR #78 已创建，等待主控位 START |
