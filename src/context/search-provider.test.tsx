@@ -117,15 +117,37 @@ describe('SearchProvider and CommandMenu', () => {
       .not.toBeInTheDocument()
   })
 
-  it('navigates for nested sidebar items (group with sub-items)', async () => {
+  it('does not include demo error examples or help center in the palette', async () => {
+    const screen = await renderWithSearchProvider()
+    const { getByPlaceholder } = screen
+
+    await openCommandPalette(screen)
+
+    const optionTexts = Array.from(
+      document.querySelectorAll('[role="option"]')
+    ).map((el) => el.textContent ?? '')
+    expect(optionTexts.length).toBeGreaterThan(0)
+    expect(optionTexts.some((text) => text.includes('错误示例'))).toBe(false)
+    expect(optionTexts.some((text) => text.includes('帮助中心'))).toBe(false)
+    expect(document.body.textContent).not.toContain('错误示例')
+    expect(document.body.textContent).not.toContain('帮助中心')
+
+    await userEvent.fill(getByPlaceholder(COMMAND_MENU_PLACEHOLDER), '错误')
+    await expect.element(screen.getByText('未找到结果。')).toBeInTheDocument()
+
+    await userEvent.fill(getByPlaceholder(COMMAND_MENU_PLACEHOLDER), '帮助中心')
+    await expect.element(screen.getByText('未找到结果。')).toBeInTheDocument()
+  })
+
+  it('navigates to /backups and closes the palette when 系统备份 is selected', async () => {
     const screen = await renderWithSearchProvider()
     const { getByPlaceholder, getByRole } = screen
 
     await openCommandPalette(screen)
 
-    await userEvent.click(getByRole('option', { name: '错误示例 401 未授权' }))
+    await userEvent.click(getByRole('option', { name: '系统备份' }))
 
-    expect(mocks.navigate).toHaveBeenCalledWith({ to: '/errors/unauthorized' })
+    expect(mocks.navigate).toHaveBeenCalledWith({ to: '/backups' })
     await expect
       .element(getByPlaceholder(COMMAND_MENU_PLACEHOLDER))
       .not.toBeInTheDocument()
