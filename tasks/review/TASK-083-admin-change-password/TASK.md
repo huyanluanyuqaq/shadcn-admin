@@ -5,7 +5,7 @@
 ## Meta
 
 Task ID: TASK-083
-Status: ACTIVE
+Status: REVIEW
 Owner: executor@01a2b68b
 Risk: high
 Branch: feat/TASK-083-admin-change-password
@@ -121,22 +121,35 @@ Updated: 2026-12-27
 
 ## 当前交接
 
-Next action: 执行位：在冻结的 File Scope 内实现 TASK-083，完成 AC-1～AC-8 自测后交付 REVIEW
-Blocked by: 无（契约已随 REV-1 + START 冻结，人类高风险审批已取得）
+Next action: 主控位：审核 REVIEW 交付并给出判决
+Blocked by: 无（Verdict 保持待审核，等待主控位二元判决）
 
 ## 交付与验证
 
 **变更文件：**
 
-- 待 START 后填写
+- `.env.example`、`docker-compose.yml`、`AGENTS.md`（§5 环境变量表）、`docs/technical/api-contract.md`、`docs/operations/password-management.md`
+- `shared/src/schema/entities.ts`（`changePasswordSchema` / `ChangePasswordInput`）
+- `server/src/env.ts`、`server/src/lib/password-policy.ts`（REV-1 纯 JS 实现）、`server/src/lib/password-policy.test.ts`、`server/src/db/seed.ts`、`server/src/middleware/auth.ts`、`server/src/routes/auth.ts`、`server/src/routes/settings.ts`、`server/package.json`、`server/scripts/smoke.ts`、`server/scripts/password-seed-check.ts`
+- `src/lib/api.ts`、`src/features/auth/components/change-password-dialog.tsx`、`src/features/auth/components/change-password-dialog.test.tsx`、`src/components/profile-dropdown.tsx`、`src/components/layout/nav-user.tsx`、`src/components/profile-dropdown.test.tsx`
+- `tasks/review/TASK-083-admin-change-password/TASK.md`（由 `tasks/active/` 移入）
 
 **验证证据：**
 
-- 待 START 后填写
+- AC-1：`pnpm build:shared` → exit 0；`pnpm exec vitest run --browser.headless server/src/lib/password-policy.test.ts` → 1 文件 / 18 用例通过（含 `shouldApplyEnvPasswordOnBoot` 全分支、`changePasswordSchema` 边界、`computePasswordVersion` 稳定性与区分度）
+- AC-2：`pnpm --filter server password-seed-check` → 8 通过 / 0 失败，exit 0；在 `mkdtempSync` 隔离临时库运行，覆盖契约 6 个场景（含备份恢复与无 `pv` 旧 JWT 拒绝），未触碰 `server/data/app.db`
+- AC-3：隔离快照库（`VACUUM INTO` + 动态端口 + `RESTORE_AUTO_EXIT=false`、`ENABLE_SCHEDULER=false`、`SMOKE_DB_DIR` 指向快照目录）运行 `pnpm --filter server smoke` → 217 通过 / 0 失败，exit 0；新增 `[19b]` 段落位于 `securityBaseline()` 之前，含未登录 401、schema 400、原密码错误 400 且原 token 可用、保留键拦截 400、改密 200 + 审计日志无明文、旧 token 在 `/auth/me` 与 `/api/backups` 均 401、旧密码登录 401 / 新密码登录 200、改回原始口令 200 且标志仍为 `'true'`；服务端子进程已回收，无残留监听
+- AC-4 / AC-5：`pnpm exec vitest run --browser.headless src/features/auth/components/change-password-dialog.test.tsx src/components/profile-dropdown.test.tsx` → 2 文件 / 9 用例通过；全量 `pnpm test` → 38 文件 / 421 用例通过
+- AC-6：`grep`/`read` 核对配置与文档一致；`python shared/scripts/audit-project.py` → `PASS=8 FAIL=0 WARN=1 SKIP=0`，exit 0；`pnpm format:check` → 全部通过
+- AC-7：按序 `pnpm build:shared`、`pnpm typecheck:server`、`pnpm lint`、`pnpm knip`（`knip.config.ts` 零改动）、`pnpm format:check`、`pnpm test`、`pnpm build`、`python shared/scripts/audit-project.py`、`python scripts/check-traceability.py --base origin/main`（PASS）全部 exit 0；AC-2 与 AC-3 隔离脚本/冒烟均 exit 0
+- AC-8：任务单移入 `tasks/review/`，`Status: REVIEW`，`Verdict: 待审核`；PR #79 标 Ready for review；提交 footer 均含 `Refs: TASK-083`；`git diff --name-only origin/main...HEAD` 仅含 File Scope 内文件；工作区干净
 
 **偏差与遗留：**
 
-- 无
+- `python shared/scripts/audit-project.py` 存在 1 处 R4 WARN：本任务单「额外约束 / 依赖」段逐字引用了契约原文中的 R4 疑似凭据示例（TASK.md:113）。为遵守「任务契约逐字写入、不得增删或改写其中任何字」，未改动该行；`audit-project.py` 退出码仍为 0（CI `audit` 作业 PASS），测试与脚本自身零 WARN。请主控位裁定是否保持契约原文或发 REV-2 调整该示例。
+- `server/src/lib/password-policy.test.ts` 按 REV-1 仅从 `./password-policy.js` 与共享入口 import；共享入口采用服务端别名 `@repo/shared`（与 `server/tsconfig.json` 和其余服务端测试一致，指向同一 `@shared/index` 导出），以同时满足 `pnpm typecheck:server` 与 Vitest 浏览器模式。
+- 独立改密限流器 5 次连续失败返回 429 的分支未在共享冒烟中执行（避免污染共享 IP 状态影响 `securityBaseline()`），由 `createLoginRateLimiter()` 既有单元测试覆盖阈值语义，本分支作为残余风险交主控位审阅。
+- 本 PR 未部署生产；人类批准不含生产部署/打 tag/推送镜像/远端部署机操作授权。
 
 ## 审核与收口
 
@@ -153,3 +166,5 @@ Verdict: 待审核
 | 2026-12-27 | 执行位 | CREATED | 从 `origin/main`（d0d72ac）新建分支 `feat/TASK-083-admin-change-password`，创建本任务单（Status: ACTIVE，Risk: high，Owner: executor@01a2b68b）；Draft PR #79 已创建，等待主控位核对契约并回复 START |
 | 2026-12-27 | 主控位 | REV-1 | 主控位修订 computePasswordVersion 实现边界：放纯模块 password-policy.ts 用纯 JS 实现，测试不 import middleware/auth.ts，消除浏览器模式加载 node:crypto 冲突 |
 | 2026-12-27 | 主控位 | START | 主控位核对远端建单（PR #79）与人类高风险审批记录无误，随 REV-1 回复 START，契约冻结开始实施 |
+| 2026-12-27 | 执行位 | IMPLEMENTED | 在冻结 File Scope 内完成 shared schema、后端纯函数/启动策略/改密接口与 token 版本失效、前端对话框与双入口、配置与文档；REV-1 落实 computePasswordVersion 纯 JS 实现与测试导入边界 |
+| 2026-12-27 | 执行位 | DELIVERED | AC-1～AC-8 自测完成（全量测试 421 通过、隔离 password-seed-check 8/0、隔离 smoke 217/0、质量门禁全过），任务单移入 `tasks/review/` 并改 Status: REVIEW，PR #79 标 Ready for review，交主控位审核 |
