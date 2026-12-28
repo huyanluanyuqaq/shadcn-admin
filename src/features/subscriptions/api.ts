@@ -3,6 +3,7 @@ import {
   useMutation,
   useQuery,
   useQueryClient,
+  type QueryClient,
 } from '@tanstack/react-query'
 import type {
   BatchSyncResult,
@@ -15,7 +16,24 @@ import type {
   SyncResult,
 } from '@shared/index'
 import { api } from '@/lib/api'
+import { dashboardKeys } from '@/features/dashboard/queries'
 import type { PoolSort } from './utils'
+
+/**
+ * 订阅写操作与同步事件后的精确失效域（TASK-084）。
+ *
+ * 同步/写库结果会改变仪表盘「存在同步失败的订阅」警示的失败数，
+ * 因此除订阅列表根键外，必须同时失效仪表盘统计键。
+ * 使用精确 queryKey（而非全量 invalidateQueries），避免连带刷新无关查询。
+ */
+export function invalidateSubscriptionRelatedQueries(
+  queryClient: QueryClient
+): Promise<void> {
+  return Promise.all([
+    queryClient.invalidateQueries({ queryKey: dashboardKeys.stats }),
+    queryClient.invalidateQueries({ queryKey: subscriptionKeys.root }),
+  ]).then(() => undefined)
+}
 
 /** 列表查询参数（全部由服务端执行筛选/排序/分页） */
 export type SubscriptionListParams = {
@@ -202,7 +220,7 @@ export function useCreateSubscription() {
     mutationFn: (input: SubscriptionInput) =>
       api.post<Subscription>('/subscriptions', input),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: subscriptionKeys.root })
+      void invalidateSubscriptionRelatedQueries(queryClient)
     },
   })
 }
@@ -218,7 +236,7 @@ export function useUpdateSubscription() {
       input: Partial<SubscriptionInput>
     }) => api.patch<Subscription>(`/subscriptions/${id}`, input),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: subscriptionKeys.root })
+      void invalidateSubscriptionRelatedQueries(queryClient)
     },
   })
 }
@@ -228,7 +246,7 @@ export function useDeleteSubscription() {
   return useMutation({
     mutationFn: (id: number) => api.delete<void>(`/subscriptions/${id}`),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: subscriptionKeys.root })
+      void invalidateSubscriptionRelatedQueries(queryClient)
     },
   })
 }
@@ -239,7 +257,7 @@ export function useBulkDeleteSubscriptions() {
     mutationFn: (ids: number[]) =>
       api.post<{ deleted: number }>('/subscriptions/bulk-delete', { ids }),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: subscriptionKeys.root })
+      void invalidateSubscriptionRelatedQueries(queryClient)
     },
   })
 }
@@ -250,8 +268,10 @@ export function useSyncSubscription() {
   return useMutation({
     mutationFn: (id: number) =>
       api.post<SyncResult>(`/subscriptions/${id}/sync`),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: subscriptionKeys.root })
+    // TASK-084：同步结果可能包含部分失败，仍要让仪表盘统计失效；
+    // 使用 onSettled 保证在接口 resolve（成功或失败）之后触发，不依赖失败抛错。
+    onSettled: () => {
+      void invalidateSubscriptionRelatedQueries(queryClient)
     },
   })
 }
@@ -262,8 +282,8 @@ export function useSyncSubscriptions() {
   return useMutation({
     mutationFn: (ids?: number[]) =>
       api.post<BatchSyncResult>('/subscriptions/sync', { ids }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: subscriptionKeys.root })
+    onSettled: () => {
+      void invalidateSubscriptionRelatedQueries(queryClient)
     },
   })
 }
