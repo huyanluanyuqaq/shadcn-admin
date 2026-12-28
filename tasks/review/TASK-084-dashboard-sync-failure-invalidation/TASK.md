@@ -9,7 +9,8 @@ Status: REVIEW
 Owner: executor@codex
 Risk: normal
 Branch: fix/TASK-084-dashboard-sync-failure-invalidation
-PR: #80
+Branch: fix/TASK-084-dashboard-sync-failure-invalidation-rebased
+PR: #81
 Updated: 2026-12-28
 
 ## 任务契约
@@ -93,3 +94,4 @@ Verdict: 待审核
 | ---- | ---- | ---- | ---- |
 | 2026-12-28 | 主控位 | ISSUED | 发出任务契约 |
 | 2026-12-28 | 执行位 | 交付 | 任务移入 `tasks/review/`，`Status: REVIEW`，PR #80 已建立且可审查 |
+| 2026-12-28 | 主控位 | 另开 PR 分支 | 按用户批准另开新 PR 分支 `fix/TASK-084-dashboard-sync-failure-invalidation-rebased`，复建 Draft PR #81 并回填本记录 |
