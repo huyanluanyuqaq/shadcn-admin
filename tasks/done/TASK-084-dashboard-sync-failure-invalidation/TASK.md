@@ -5,13 +5,13 @@
 ## Meta
 
 Task ID: TASK-084
-Status: REVIEW
+Status: DONE
 Owner: executor@codex
 Risk: normal
-Branch: fix/TASK-084-dashboard-sync-failure-invalidation
 Branch: fix/TASK-084-dashboard-sync-failure-invalidation-rebased
 PR: #81
 Updated: 2026-12-28
+Verdict: PASS
 
 ## 任务契约
 
@@ -48,8 +48,8 @@ Updated: 2026-12-28
 
 ## 当前交接
 
-Next action: 主控位：核对交付与验证证据，按 AC-1 至 AC-7 进行审核（PASS 或 FAIL）
-Blocked by: 无
+Next action: 主控位：核对记录提交 diff 仅含任务记录，且最新 head 必需检查仍绿后执行 rebase-merge（执行位不合并）
+Blocked by: 无（Verdict: PASS）
 
 ## 交付与验证
 
@@ -57,7 +57,7 @@ Blocked by: 无
 
 - `src/features/subscriptions/api.ts`
 - `src/features/subscriptions/api.test.ts`
-- `tasks/active/TASK-084-dashboard-sync-failure-invalidation/TASK.md`
+- `tasks/done/TASK-084-dashboard-sync-failure-invalidation/TASK.md`（由 `tasks/review/` 移入）
 
 **AC 自检：**
 
@@ -84,9 +84,17 @@ Blocked by: 无
 
 ## 审核与收口
 
-Verdict: 待审核
+Verdict: PASS
 阻断项: 无
-收口: 无
+非阻断: N-1、N-2、N-3（明确不阻塞合并）
+收口: 2026-12-28 记录提交 `[Codex][P084] update TASK-084 PR branch and Draft PR after separate branch approval`，`Status: DONE`，任务移入 `tasks/done/`；验收结果：AC-1～AC-7 全部通过，非阻断 N-1/N-2/N-3 明确不阻塞合并。待主控位核对最后提交 diff 仅含任务记录、最新 head 必需检查仍绿后执行 rebase-merge（执行位不合并）
+
+**验收结果（主控位）：**
+
+- PR 号：#81（Draft，分支 `fix/TASK-084-dashboard-sync-failure-invalidation-rebased`，必需检查全绿）
+- AC-1～AC-7：全部通过
+- 阻断项：无
+- 非阻断：N-1、N-2、N-3（明确不阻塞合并）
 
 ## 事件记录
 
@@ -95,3 +103,5 @@ Verdict: 待审核
 | 2026-12-28 | 主控位 | ISSUED | 发出任务契约 |
 | 2026-12-28 | 执行位 | 交付 | 任务移入 `tasks/review/`，`Status: REVIEW`，PR #80 已建立且可审查 |
 | 2026-12-28 | 主控位 | 另开 PR 分支 | 按用户批准另开新 PR 分支 `fix/TASK-084-dashboard-sync-failure-invalidation-rebased`，复建 Draft PR #81 并回填本记录 |
+| 2026-12-28 | 主控位 | PASS | AC-1～AC-7 核验通过，阻断项无，非阻断 N-1/N-2/N-3 明确不阻塞合并 |
+| 2026-12-28 | 执行位 | 收口 | PR #81 内记录提交，`Status: DONE` 并移入 `tasks/done/`；待主控位核对记录 diff 与必需检查后 rebase-merge（执行位不合并） |
