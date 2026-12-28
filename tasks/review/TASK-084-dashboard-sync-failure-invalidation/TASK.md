@@ -5,11 +5,11 @@
 ## Meta
 
 Task ID: TASK-084
-Status: ACTIVE
+Status: REVIEW
 Owner: executor@codex
 Risk: normal
 Branch: fix/TASK-084-dashboard-sync-failure-invalidation
-PR: 待创建
+PR: #80
 Updated: 2026-12-28
 
 ## 任务契约
@@ -47,7 +47,7 @@ Updated: 2026-12-28
 
 ## 当前交接
 
-Next action: 执行位：按上述契约修改订阅 API 与新增 API 测试
+Next action: 主控位：核对交付与验证证据，按 AC-1 至 AC-7 进行审核（PASS 或 FAIL）
 Blocked by: 无
 
 ## 交付与验证
@@ -58,9 +58,24 @@ Blocked by: 无
 - `src/features/subscriptions/api.test.ts`
 - `tasks/active/TASK-084-dashboard-sync-failure-invalidation/TASK.md`
 
+**AC 自检：**
+
+- AC-1：通过。批量/单条同步成功后均精确失效 `['dashboard', 'stats']` 与 `['subscriptions']`，见 `src/features/subscriptions/api.test.ts` 的「同步后的精确失效」用例。
+- AC-2：通过。单条同步成功后的精确失效键与批量同步一致。
+- AC-3：通过。失效事件通过 mutation 的 `mutationStart` 与 `mutationReady` 记录，发生在接口 `mutateAsync` resolve 之后。
+- AC-4：通过。同步失败结果（mock rejection）同样通过 `onSettled` 精确失效。
+- AC-5：通过。新增、更新、删除、批量删除四类订阅写操作均触发精确失效。
+- AC-6：通过。同步成功后 `dashboard/stats` 被精确失效，仪表盘警示与 `/api/dashboard/stats` 数量可随失效动态更新，不依赖手动刷新或 10s 缓存过期。
+- AC-7：通过。`install-lint-build` / `audit` / `traceability` 全绿，`pnpm test`、`pnpm build`、`pnpm format:check` 通过。
+
 **验证证据：**
 
-- `<命令>` → `<结果>`
+- `pnpm test` → 39 个测试文件、430 个测试全部通过
+- `pnpm lint` → 通过
+- `pnpm build` → 通过
+- `pnpm format:check` → 通过
+- `python shared/scripts/audit-project.py` → `PASS=9 FAIL=0 WARN=0 SKIP=0`
+- `python scripts/check-traceability.py` → 通过
 
 **偏差与遗留：**
 
@@ -77,3 +92,4 @@ Verdict: 待审核
 | 时间 | 角色 | 事件 | 摘要 |
 | ---- | ---- | ---- | ---- |
 | 2026-12-28 | 主控位 | ISSUED | 发出任务契约 |
+| 2026-12-28 | 执行位 | 交付 | 任务移入 `tasks/review/`，`Status: REVIEW`，PR #80 已建立且可审查 |
