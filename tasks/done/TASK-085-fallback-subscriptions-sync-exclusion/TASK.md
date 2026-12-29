@@ -5,12 +5,13 @@
 ## Meta
 
 Task ID: TASK-085
-Status: REVIEW
+Status: DONE
 Owner: executor@session-2026-12-29
 Risk: normal
 Branch: fix/TASK-085-fallback-subscriptions-sync-exclusion
 PR: #82
 Updated: 2026-12-29
+Verdict: PASS
 
 ## 任务契约
 
@@ -49,8 +50,8 @@ Updated: 2026-12-29
 
 ## 当前交接
 
-Next action: 主控位：审核 PR #82 交付（读实际 diff、核验 AC-1～AC-5、复核必需检查）
-Blocked by: 无
+Next action: 主控位：核对记录提交 diff 仅含任务记录且最新 head 必需检查仍绿后执行 rebase-merge（执行位不合并）
+Blocked by: 无（Verdict: PASS）
 
 ## 交付与验证
 
@@ -89,9 +90,17 @@ Blocked by: 无
 
 ## 审核与收口
 
-Verdict: 待审核
+Verdict: PASS
 阻断项: 无
-收口: 无
+非阻断: N-1（时间流逝触发回落需下一次 reload 才退出已注册任务，执行位已在 TASK.md 与 PR 描述如实登记，不阻塞合并）
+收口: 2026-12-29 记录提交，`Status: DONE`，任务移入 `tasks/done/`；验收结果：AC-1～AC-5 全部通过，非阻断 N-1 明确不阻塞合并。待主控位核对最后提交 diff 仅含任务记录、最新 head 必需检查仍绿后执行 rebase-merge（执行位不合并）
+
+**验收结果（主控位）：**
+
+- PR 号：#82（分支 `fix/TASK-085-fallback-subscriptions-sync-exclusion`，必需检查全绿）
+- AC-1～AC-5：全部通过
+- 阻断项：无
+- 非阻断：N-1（时间流逝触发回落需下一次 reload 才退出已注册任务，已如实登记，不阻塞合并）
 
 ## 事件记录
 
@@ -103,3 +112,5 @@ Verdict: 待审核
 | 2026-12-29 | 执行位 | 实施 | scheduler / subscription-sync / dashboard 复用 `fallbackToEmailCondition()`；smoke 新增 12.11 段 19 项断言 |
 | 2026-12-29 | 执行位 | 验证 | 本地 smoke 232/0、typecheck/build/lint/format/test/audit/traceability 全绿；PR #82 CI 全绿（install-lint-build / audit / traceability / smoke） |
 | 2026-12-29 | 执行位 | 交付 | 任务移入 `tasks/review/`，`Status: REVIEW`，填 AC 自检与验证证据，PR #82 可审查 |
+| 2026-12-29 | 主控位 | PASS | AC-1～AC-5 核验通过，阻断项无，非阻断 N-1 明确不阻塞合并 |
+| 2026-12-29 | 执行位 | 收口 | PR #82 内记录提交，`Status: DONE` 并移入 `tasks/done/`；待主控位核对记录 diff 与必需检查后 rebase-merge（执行位不合并） |
