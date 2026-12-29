@@ -2478,6 +2478,277 @@ async function main() {
     { jobsBefore, jobsAfterDelete }
   )
 
+  // 12.11 回落邮箱管理的订阅退出同步与失败统计（TASK-085）
+  // 回落 = 无客户 + 订阅链接到期超 24h 宽限期（fallbackToEmailCondition，纯派生不写库）。
+  // 验证：① 定时任务注册数不含回落订阅 ② 全量同步不选中回落订阅、显式 ids 仍同步
+  // ③ 仪表盘 subscriptionsFailed 排除回落失败、非回落真实失败仍计数
+  // ④ 续费（expireAt 改到未来）后自动恢复注册/同步/统计，enabled 与 sync_status 未被改写
+  {
+    const fallbackUpstream = await startMockUpstream()
+    if (!fallbackUpstream) {
+      check('启动回落验证 mock 订阅上游', false, 'listen 失败')
+    } else {
+      const fbBase = `http://127.0.0.1:${fallbackUpstream.port}`
+      const FALLBACK_EXPIRE_AT = Date.now() - 48 * 60 * 60 * 1000
+      const RENEWED_EXPIRE_AT = Date.now() + 30 * 86400000
+
+      const jobsAtStart = (await req('/api/subscriptions/scheduler/status', { token }))
+        .json?.jobs as number
+      const failedAtStart = (await req('/api/dashboard/stats', { token })).json
+        ?.subscriptionsFailed as number
+
+      // 非回落对照组：有客户（customerId 非空）的启用订阅，失败后应计入仪表盘
+      const nfCustomer = await req('/api/customers', {
+        method: 'POST',
+        token,
+        body: { name: `smoke-fb-cust-${suffix}`, expireAt: FAR_FUTURE_EXPIRE_AT },
+      })
+      const nfSub = await req('/api/subscriptions', {
+        method: 'POST',
+        token,
+        body: {
+          name: `smoke-fb-normal-${suffix}`,
+          url: `${fbBase}/fail`,
+          email: `smoke-fb-normal-${suffix}@example.com`,
+          customerId: nfCustomer.json?.id,
+          cronExpr: '53 6 * * *',
+          enabled: true,
+        },
+      })
+      const jobsWithNormal = (
+        await req('/api/subscriptions/scheduler/status', { token })
+      ).json?.jobs as number
+      check(
+        '回落对照：非回落启用订阅正常注册 job（+1）',
+        nfSub.status === 201 && jobsWithNormal === jobsAtStart + 1,
+        { jobsAtStart, jobsWithNormal }
+      )
+
+      // 回落候选：无客户（customerId 缺省为 null）；expireAt 暂为 null 时仍属订阅管理
+      const fbSub = await req('/api/subscriptions', {
+        method: 'POST',
+        token,
+        body: {
+          name: `smoke-fb-${suffix}`,
+          url: `${fbBase}/ok`,
+          email: `smoke-fb-${suffix}@example.com`,
+          cronExpr: '51 6 * * *',
+          enabled: true,
+        },
+      })
+      const jobsWithNullExpire = (
+        await req('/api/subscriptions/scheduler/status', { token })
+      ).json?.jobs as number
+      check(
+        '回落对照：expireAt 为空（未到期）的启用订阅仍注册 job（+1）',
+        fbSub.status === 201 && jobsWithNullExpire === jobsAtStart + 2,
+        { jobsAtStart, jobsWithNullExpire }
+      )
+
+      // 到期超过宽限期 → 命中 fallbackToEmailCondition，退出定时注册
+      const fbPatch = await req(`/api/subscriptions/${fbSub.json?.id}`, {
+        method: 'PATCH',
+        token,
+        body: { expireAt: FALLBACK_EXPIRE_AT },
+      })
+      const jobsAfterFallback = (
+        await req('/api/subscriptions/scheduler/status', { token })
+      ).json?.jobs as number
+      check(
+        'AC-1：回落后定时任务注册数不含回落订阅（-1）',
+        fbPatch.status === 200 && jobsAfterFallback === jobsAtStart + 1,
+        { jobsAtStart, jobsWithNullExpire, jobsAfterFallback }
+      )
+
+      // AC-1 绝对值口径：注册数 = enabled=1 且非回落订阅数
+      const allSubs = await req(
+        '/api/subscriptions?page=1&pageSize=200&includeFallenBack=true',
+        { token }
+      )
+      const allSubItems: any[] = allSubs.json?.items ?? []
+      const fallbackCutoff = Date.now() - 24 * 60 * 60 * 1000
+      const enabledNonFallback = allSubItems.filter(
+        (s) =>
+          s.enabled === true &&
+          !(s.customerId === null && s.expireAt !== null && s.expireAt <= fallbackCutoff)
+      ).length
+      check(
+        'AC-1：定时同步注册数 = enabled=1 且非回落订阅数',
+        allSubs.status === 200 &&
+          allSubs.json?.total <= 200 &&
+          jobsAfterFallback === enabledNonFallback,
+        {
+          jobsAfterFallback,
+          enabledNonFallback,
+          total: allSubs.json?.total,
+        }
+      )
+
+      // AC-2 显式 ids 分支保持原语义：回落订阅仍可被显式同步（改为 /fail 制造失败）
+      await req(`/api/subscriptions/${fbSub.json?.id}`, {
+        method: 'PATCH',
+        token,
+        body: { url: `${fbBase}/fail` },
+      })
+      const explicitFbSync = await req('/api/subscriptions/sync', {
+        method: 'POST',
+        token,
+        body: { ids: [fbSub.json?.id] },
+      })
+      check(
+        'AC-2：显式 ids 分支仍同步回落订阅（保持原语义）',
+        explicitFbSync.status === 200 &&
+          explicitFbSync.json?.total === 1 &&
+          explicitFbSync.json?.failed === 1 &&
+          explicitFbSync.json?.results?.[0]?.id === fbSub.json?.id,
+        explicitFbSync.json
+      )
+      const explicitNfSync = await req('/api/subscriptions/sync', {
+        method: 'POST',
+        token,
+        body: { ids: [nfSub.json?.id] },
+      })
+      check(
+        '回落对照：非回落订阅显式同步失败',
+        explicitNfSync.status === 200 && explicitNfSync.json?.failed === 1,
+        explicitNfSync.json
+      )
+
+      // AC-3：回落失败订阅不计入 subscriptionsFailed，非回落真实失败仍计数
+      const statsFallbackFailed = await req('/api/dashboard/stats', { token })
+      check(
+        'AC-3：仪表盘 subscriptionsFailed 排除回落订阅、计入非回落真实失败',
+        statsFallbackFailed.status === 200 &&
+          statsFallbackFailed.json?.subscriptionsFailed === failedAtStart + 1,
+        {
+          failedAtStart,
+          subscriptionsFailed: statsFallbackFailed.json?.subscriptionsFailed,
+        }
+      )
+      const fbReadFailed = await req(`/api/subscriptions/${fbSub.json?.id}`, {
+        token,
+      })
+      check(
+        'AC-4：回落期间 enabled / sync_status 未被本实现改写（纯派生）',
+        fbReadFailed.json?.enabled === true &&
+          fbReadFailed.json?.syncStatus === 'failed',
+        {
+          enabled: fbReadFailed.json?.enabled,
+          syncStatus: fbReadFailed.json?.syncStatus,
+        }
+      )
+
+      // AC-2：同步全部不选中回落订阅，且非回落订阅仍在同步范围内
+      const syncAll = await req('/api/subscriptions/sync', {
+        method: 'POST',
+        token,
+        body: {},
+      })
+      const syncAllIds: number[] = (syncAll.json?.results ?? []).map(
+        (r: any) => r.id
+      )
+      check(
+        'AC-2：同步全部不选中回落订阅（非回落仍被选中）',
+        syncAll.status === 200 &&
+          syncAllIds.includes(nfSub.json?.id) &&
+          !syncAllIds.includes(fbSub.json?.id),
+        {
+          total: syncAll.json?.total,
+          hasNormal: syncAllIds.includes(nfSub.json?.id),
+          hasFallback: syncAllIds.includes(fbSub.json?.id),
+        }
+      )
+      const fbReadAfterSyncAll = await req(`/api/subscriptions/${fbSub.json?.id}`, {
+        token,
+      })
+      check(
+        'AC-2：全量同步未触碰回落订阅（到期/失败态/用量保持）',
+        fbReadAfterSyncAll.json?.expireAt === FALLBACK_EXPIRE_AT &&
+          fbReadAfterSyncAll.json?.syncStatus === 'failed' &&
+          fbReadAfterSyncAll.json?.trafficUsed === 0,
+        {
+          expireAt: fbReadAfterSyncAll.json?.expireAt,
+          syncStatus: fbReadAfterSyncAll.json?.syncStatus,
+          trafficUsed: fbReadAfterSyncAll.json?.trafficUsed,
+        }
+      )
+      // 全量同步可能让其它既有启用订阅（指向不可达上游）新增失败，续费断言以此为基线
+      const failedAfterSyncAll = (await req('/api/dashboard/stats', { token }))
+        .json?.subscriptionsFailed as number
+
+      // AC-4：续费（expireAt 改到未来）后自动恢复定时注册、失败统计与全量同步
+      const fbRenew = await req(`/api/subscriptions/${fbSub.json?.id}`, {
+        method: 'PATCH',
+        token,
+        body: { expireAt: RENEWED_EXPIRE_AT },
+      })
+      const jobsAfterRenew = (
+        await req('/api/subscriptions/scheduler/status', { token })
+      ).json?.jobs as number
+      check(
+        'AC-4：续费后回落订阅自动恢复定时注册（+1）',
+        fbRenew.status === 200 && jobsAfterRenew === jobsAfterFallback + 1,
+        { jobsAfterFallback, jobsAfterRenew }
+      )
+      const statsAfterRenew = await req('/api/dashboard/stats', { token })
+      check(
+        'AC-4：续费后该订阅的失败重新计入 subscriptionsFailed（+1）',
+        statsAfterRenew.json?.subscriptionsFailed === failedAfterSyncAll + 1,
+        {
+          failedAfterSyncAll,
+          subscriptionsFailed: statsAfterRenew.json?.subscriptionsFailed,
+        }
+      )
+      await req(`/api/subscriptions/${fbSub.json?.id}`, {
+        method: 'PATCH',
+        token,
+        body: { url: `${fbBase}/ok` },
+      })
+      const syncAllRenew = await req('/api/subscriptions/sync', {
+        method: 'POST',
+        token,
+        body: {},
+      })
+      const syncAllRenewIds: number[] = (syncAllRenew.json?.results ?? []).map(
+        (r: any) => r.id
+      )
+      check(
+        'AC-4：续费后全量同步重新选中该订阅',
+        syncAllRenew.status === 200 && syncAllRenewIds.includes(fbSub.json?.id),
+        { total: syncAllRenew.json?.total, selected: syncAllRenewIds.includes(fbSub.json?.id) }
+      )
+      const fbReadRenewed = await req(`/api/subscriptions/${fbSub.json?.id}`, {
+        token,
+      })
+      check(
+        'AC-4：续费同步成功后恢复成功态，enabled 保持 true',
+        fbReadRenewed.json?.syncStatus === 'success' &&
+          fbReadRenewed.json?.enabled === true &&
+          fbReadRenewed.json?.expireAt === MOCK_UP_EXPIRE * 1000,
+        {
+          syncStatus: fbReadRenewed.json?.syncStatus,
+          enabled: fbReadRenewed.json?.enabled,
+          expireAt: fbReadRenewed.json?.expireAt,
+        }
+      )
+
+      // 清理：删除回落订阅与对照组，job 数恢复基线
+      // 对照组订阅须经订阅路由显式删除（触发 afterWrite 重载）；只删客户走级联不会重载
+      await req(`/api/subscriptions/${fbSub.json?.id}`, { method: 'DELETE', token })
+      await req(`/api/subscriptions/${nfSub.json?.id}`, { method: 'DELETE', token })
+      await req(`/api/customers/${nfCustomer.json?.id}`, { method: 'DELETE', token })
+      const jobsAfterCleanup = (
+        await req('/api/subscriptions/scheduler/status', { token })
+      ).json?.jobs as number
+      check(
+        '回落验证清理后 job 数恢复基线',
+        jobsAfterCleanup === jobsAtStart,
+        { jobsAtStart, jobsAfterCleanup }
+      )
+      fallbackUpstream.server.close()
+    }
+  }
+
   // 13. 删除与级联：客户删除会级联删掉其订阅（归档则保留，见 12.7）
   const bulk = await req('/api/customers/bulk-delete', {
     method: 'POST',

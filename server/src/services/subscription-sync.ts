@@ -1,10 +1,11 @@
-import { eq, inArray } from 'drizzle-orm'
+import { and, eq, inArray, not } from 'drizzle-orm'
 import type { BatchSyncResult, SyncResult } from '@repo/shared'
 import { db } from '../db/index.js'
 import { customers, subscriptions } from '../db/schema.js'
 import { writeLog } from './logger.js'
 import { publish } from './notifications.js'
 import { fetchSubscriptionUsage } from './subscription-parser.js'
+import { fallbackToEmailCondition } from './subscription-ownership.js'
 
 /**
  * 订阅同步服务（ADR-003 / 架构 §10 约束 C1–C9）。
@@ -56,6 +57,11 @@ function loadSyncRows(ids?: number[]): SyncRow[] {
   return rows.filter((r) => !inFlight.has(r.id))
 }
 
+/**
+ * 全量同步（无 `ids`）只选启用中的非回落订阅（TASK-085）：回落是纯派生状态，
+ * 不写 `enabled` / `sync_status`，续费后自动重新进入同步范围。
+ * 显式 `ids` 分支保持原语义（含回落订阅），供单条同步 / 手动同步使用。
+ */
 function buildSyncQuery(ids?: number[]) {
   const query = db
     .select({
@@ -79,7 +85,7 @@ function buildSyncQuery(ids?: number[]) {
   if (ids && ids.length > 0) {
     return query.where(inArray(subscriptions.id, ids))
   }
-  return query.where(eq(subscriptions.enabled, true))
+  return query.where(and(eq(subscriptions.enabled, true), not(fallbackToEmailCondition())))
 }
 
 function changed(row: SyncRow, usage: Awaited<ReturnType<typeof fetchSubscriptionUsage>>): boolean {

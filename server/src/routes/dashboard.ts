@@ -1,8 +1,9 @@
-import { and, isNotNull, lte, sql } from 'drizzle-orm'
+import { and, count, eq, isNotNull, lte, not, sql } from 'drizzle-orm'
 import { Hono } from 'hono'
 import type { DashboardStats } from '@repo/shared'
 import { db } from '../db/index.js'
-import { customers } from '../db/schema.js'
+import { customers, subscriptions } from '../db/schema.js'
+import { fallbackToEmailCondition } from '../services/subscription-ownership.js'
 import { listTrafficThresholdStatuses } from '../services/traffic-threshold.js'
 
 const DAY = 24 * 60 * 60 * 1000
@@ -27,9 +28,17 @@ dashboardRoutes.get('/stats', (c) => {
     sql`select count(*) as count from customers where expire_at is not null and expire_at <= ${soon}`,
   )
   const subscriptionsTotal = scalar(sql`select count(*) as count from subscriptions`)
-  const subscriptionsFailed = scalar(
-    sql`select count(*) as count from subscriptions where sync_status = 'failed'`,
-  )
+  // 与定时同步 / 全量同步同口径（TASK-085）：回落邮箱管理的订阅不再参与同步，
+  // 其历史失败状态不计数；判据复用 fallbackToEmailCondition()（纯派生，不写库），
+  // 续费后自动重新计入。
+  const subscriptionsFailed =
+    db
+      .select({ value: count() })
+      .from(subscriptions)
+      .where(
+        and(eq(subscriptions.syncStatus, 'failed'), not(fallbackToEmailCondition())),
+      )
+      .get()?.value ?? 0
   const emailsTotal = scalar(sql`select count(*) as count from email_bindings`)
   const plansTotal = scalar(sql`select count(*) as count from plans`)
   const remindersUnread = scalar(sql`select count(*) as count from reminders where is_read = 0`)
