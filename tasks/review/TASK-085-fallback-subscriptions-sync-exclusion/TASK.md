@@ -68,7 +68,7 @@ Blocked by: 无
 - AC-2：通过。smoke 断言「同步全部不选中回落订阅（非回落仍被选中）」、`results` 不含回落订阅 id 且「全量同步未触碰回落订阅（到期/失败态/用量保持）」；显式 `ids` 分支断言「显式 ids 分支仍同步回落订阅（保持原语义）」（`total=1, failed=1, results[0].id` 为该回落订阅）。代码上 `buildSyncQuery` 显式 `ids` 分支未改动。
 - AC-3：通过。smoke 断言「仪表盘 subscriptionsFailed 排除回落订阅、计入非回落真实失败」：回落订阅显式同步失败（`sync_status='failed'`）后计数只 +1（来自非回落对照订阅），回落订阅本身不计入。
 - AC-4：通过。smoke 断言「回落期间 enabled / sync_status 未被本实现改写（纯派生）」；续费（`PATCH expireAt` 到未来）后断言：定时注册 +1、`subscriptionsFailed` 重新计入（+1）、全量同步重新选中该订阅、同步成功后恢复 `success` 且 `enabled` 保持 `true`。三处实现均为只读条件派生，无任何 `UPDATE ... enabled/sync_status` 写入。
-- AC-5：通过。本地 `smoke`、`typecheck:server`、`build:server`、`lint`、`format:check`、`test`、`audit-project.py`、`check-traceability.py` 全部通过；PR #82 必需检查 `install-lint-build` / `audit` / `traceability` 待推送后以 PR 最新 head 为准。
+- AC-5：通过。本地 `smoke`、`typecheck:server`、`build:server`、`lint`、`format:check`、`test`、`audit-project.py`、`check-traceability.py` 全部通过；PR #82 最新 head 的必需检查 `install-lint-build` / `audit` / `traceability`（及 `smoke` 作业）全绿。
 
 **验证证据：**
 
@@ -80,6 +80,7 @@ Blocked by: 无
 - `pnpm test` → `39 passed (39)` 测试文件、`430 passed (430)` 测试
 - `python shared/scripts/audit-project.py` → `PASS=9 FAIL=0 WARN=0 SKIP=0`
 - `python scripts/check-traceability.py --base origin/main` → `PASS`
+- PR #82 CI（head `ae97cdd`）→ `install-lint-build` pass、`audit` pass、`traceability` pass、`smoke` pass
 
 **偏差与遗留：**
 
@@ -100,4 +101,5 @@ Verdict: 待审核
 | 2026-12-29 | 执行位 | 建单 | 从最新 `origin/main` 建分支并创建 `TASK.md`，建立 Draft PR #82，等待主控位 START |
 | 2026-12-29 | 主控位 | START | 契约冻结（head 044f376），按 AC-1～AC-5 开始实施 |
 | 2026-12-29 | 执行位 | 实施 | scheduler / subscription-sync / dashboard 复用 `fallbackToEmailCondition()`；smoke 新增 12.11 段 19 项断言 |
+| 2026-12-29 | 执行位 | 验证 | 本地 smoke 232/0、typecheck/build/lint/format/test/audit/traceability 全绿；PR #82 CI 全绿（install-lint-build / audit / traceability / smoke） |
 | 2026-12-29 | 执行位 | 交付 | 任务移入 `tasks/review/`，`Status: REVIEW`，填 AC 自检与验证证据，PR #82 可审查 |
