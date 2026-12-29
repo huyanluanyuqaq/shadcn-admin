@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm'
+import { and, eq, not } from 'drizzle-orm'
 import { Cron } from 'croner'
 import { db } from '../db/index.js'
 import { subscriptions } from '../db/schema.js'
@@ -6,6 +6,7 @@ import { runBackup } from './backup.js'
 import { runCustomerArchiveScan } from './customer-archive.js'
 import { writeLog, purgeExpiredLogs } from './logger.js'
 import { runReminderScan } from './reminder-scan.js'
+import { fallbackToEmailCondition } from './subscription-ownership.js'
 import { syncOne } from './subscription-sync.js'
 
 /**
@@ -65,10 +66,20 @@ function startOne(id: number, expr: string) {
     .run()
 }
 
-/** 从数据库加载全部启用的订阅并注册任务（进程启动时调用） */
+/**
+ * 从数据库加载启用中的订阅并注册任务（进程启动时调用）。
+ *
+ * 已回落邮箱管理的订阅（`fallbackToEmailCondition()`：无客户 + 订阅链接到期超宽限）
+ * 不注册定时任务（TASK-085）：回落是纯展示派生，不写 `enabled` / `sync_status`，
+ * 续费把 `expire_at` 改到未来后下一次 reload 自动恢复注册。
+ */
 export function loadFromDatabase(): number {
   stopAll()
-  const rows = db.select().from(subscriptions).where(eq(subscriptions.enabled, true)).all()
+  const rows = db
+    .select()
+    .from(subscriptions)
+    .where(and(eq(subscriptions.enabled, true), not(fallbackToEmailCondition())))
+    .all()
   for (const row of rows) {
     startOne(row.id, row.cronExpr || '0 */6 * * *')
   }
