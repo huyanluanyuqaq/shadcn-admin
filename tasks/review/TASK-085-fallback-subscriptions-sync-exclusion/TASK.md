@@ -5,7 +5,7 @@
 ## Meta
 
 Task ID: TASK-085
-Status: ACTIVE
+Status: REVIEW
 Owner: executor@session-2026-12-29
 Risk: normal
 Branch: fix/TASK-085-fallback-subscriptions-sync-exclusion
@@ -49,22 +49,42 @@ Updated: 2026-12-29
 
 ## 当前交接
 
-Next action: 主控位：核对任务契约并回复 START
+Next action: 主控位：审核 PR #82 交付（读实际 diff、核验 AC-1～AC-5、复核必需检查）
 Blocked by: 无
 
 ## 交付与验证
 
 **变更文件：**
 
-- `tasks/active/TASK-085-fallback-subscriptions-sync-exclusion/TASK.md`（本提交）
+- `server/src/services/scheduler.ts`（修改）：`loadFromDatabase()` 注册条件由 `enabled = true` 改为 `enabled = true AND NOT fallbackToEmailCondition()`。
+- `server/src/services/subscription-sync.ts`（修改）：全量同步（无 `ids`）条件追加 `NOT fallbackToEmailCondition()`；显式 `ids` 分支 `inArray(subscriptions.id, ids)` 原样保留。
+- `server/src/routes/dashboard.ts`（修改）：`subscriptionsFailed` 改为 `sync_status = 'failed' AND NOT fallbackToEmailCondition()` 计数（复用同一判据，不再用独立 SQL 字面量）。
+- `server/scripts/smoke.ts`（修改）：新增 12.11 段（19 项断言）覆盖 AC-1～AC-4 与对照/清理。
+- `tasks/review/TASK-085-fallback-subscriptions-sync-exclusion/TASK.md`（由 `tasks/active/` 移入）
+
+**AC 自检：**
+
+- AC-1：通过。smoke 12.11 断言「回落后定时任务注册数不含回落订阅（-1）」（先验证 `expireAt=null` 时仍注册，设 `expireAt` 超宽限后 job 数回落）与「定时同步注册数 = enabled=1 且非回落订阅数」（与 `GET /api/subscriptions?includeFallenBack=true` 全量列表按同一判据过滤后的数量相等）。
+- AC-2：通过。smoke 断言「同步全部不选中回落订阅（非回落仍被选中）」、`results` 不含回落订阅 id 且「全量同步未触碰回落订阅（到期/失败态/用量保持）」；显式 `ids` 分支断言「显式 ids 分支仍同步回落订阅（保持原语义）」（`total=1, failed=1, results[0].id` 为该回落订阅）。代码上 `buildSyncQuery` 显式 `ids` 分支未改动。
+- AC-3：通过。smoke 断言「仪表盘 subscriptionsFailed 排除回落订阅、计入非回落真实失败」：回落订阅显式同步失败（`sync_status='failed'`）后计数只 +1（来自非回落对照订阅），回落订阅本身不计入。
+- AC-4：通过。smoke 断言「回落期间 enabled / sync_status 未被本实现改写（纯派生）」；续费（`PATCH expireAt` 到未来）后断言：定时注册 +1、`subscriptionsFailed` 重新计入（+1）、全量同步重新选中该订阅、同步成功后恢复 `success` 且 `enabled` 保持 `true`。三处实现均为只读条件派生，无任何 `UPDATE ... enabled/sync_status` 写入。
+- AC-5：通过。本地 `smoke`、`typecheck:server`、`build:server`、`lint`、`format:check`、`test`、`audit-project.py`、`check-traceability.py` 全部通过；PR #82 必需检查 `install-lint-build` / `audit` / `traceability` 待推送后以 PR 最新 head 为准。
 
 **验证证据：**
 
-- 待实施后填写
+- `SMOKE_BASE_URL=http://localhost:3011 SMOKE_DB_DIR=<scratch> pnpm --filter server smoke`（新迁移库 + `RESTORE_AUTO_EXIT=false` 服务端）→ `结果：232 通过 / 0 失败`（新增 12.11 段 19 项全 ✓）
+- `pnpm typecheck:server` → 通过
+- `pnpm build:server` → 通过
+- `pnpm lint` → 通过
+- `pnpm format:check` → `All matched files use Prettier code style!`
+- `pnpm test` → `39 passed (39)` 测试文件、`430 passed (430)` 测试
+- `python shared/scripts/audit-project.py` → `PASS=9 FAIL=0 WARN=0 SKIP=0`
+- `python scripts/check-traceability.py --base origin/main` → `PASS`
 
 **偏差与遗留：**
 
-- 无
+- 无偏差；未越出 File Scope，未改 `fallbackToEmailCondition` 判据，未写库改 `enabled` / `sync_status`，未改显式 `ids` 分支。
+- 说明：定时任务注册在写入/重载时求值；订阅因时间流逝变为回落时，需下一次 `reload`（任何订阅写入或服务启动）才会退出已注册任务，本次未改调度触发路径（超出 AC-1 范围）。
 
 ## 审核与收口
 
@@ -78,3 +98,6 @@ Verdict: 待审核
 | ---- | ---- | ---- | ---- |
 | 2026-12-29 | 主控位 | ISSUED | 发出任务契约 |
 | 2026-12-29 | 执行位 | 建单 | 从最新 `origin/main` 建分支并创建 `TASK.md`，建立 Draft PR #82，等待主控位 START |
+| 2026-12-29 | 主控位 | START | 契约冻结（head 044f376），按 AC-1～AC-5 开始实施 |
+| 2026-12-29 | 执行位 | 实施 | scheduler / subscription-sync / dashboard 复用 `fallbackToEmailCondition()`；smoke 新增 12.11 段 19 项断言 |
+| 2026-12-29 | 执行位 | 交付 | 任务移入 `tasks/review/`，`Status: REVIEW`，填 AC 自检与验证证据，PR #82 可审查 |
