@@ -9,7 +9,7 @@ Status: ACTIVE
 Owner: executor@session-2026-12-29
 Risk: normal
 Branch: fix/TASK-085-fallback-subscriptions-sync-exclusion
-PR: 待创建
+PR: #82
 Updated: 2026-12-29
 
 ## 任务契约
@@ -77,4 +77,4 @@ Verdict: 待审核
 | 时间 | 角色 | 事件 | 摘要 |
 | ---- | ---- | ---- | ---- |
 | 2026-12-29 | 主控位 | ISSUED | 发出任务契约 |
-| 2026-12-29 | 执行位 | 建单 | 从最新 `origin/main` 建分支并创建 `TASK.md`，等待主控位 START |
+| 2026-12-29 | 执行位 | 建单 | 从最新 `origin/main` 建分支并创建 `TASK.md`，建立 Draft PR #82，等待主控位 START |
